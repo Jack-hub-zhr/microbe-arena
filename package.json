@@ -3,7 +3,7 @@
   "private": true,
   "version": "2.0.0",
   "type": "module",
-  "description": "微生物进化大赛 — Liquid Glass 版",
+  "description": "Petri Lab — 演化实验台：培养皿里的单细胞演化沙盒",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

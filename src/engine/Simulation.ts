@@ -377,7 +377,8 @@ export class Simulation {
       size: rand(3.2, 4.2),
       maxSpeed: rand(0.9, 1.3),
       sense: rand(55, 80),
-      aggression: rand(0.15, 0.45),
+      // 起始种群是同一批「原始细胞」：不好斗，先靠采集活下来
+      aggression: rand(0.18, 0.32),
       efficiency: rand(0.4, 0.6),
       organelles: [],
     };
@@ -1357,15 +1358,8 @@ export class Simulation {
         (best, a) => (a.kills >= 3 && (!best || a.kills > best.kills) ? a : best),
         null,
       );
-      if (apex && apex.id !== this.apexId) {
-        this.apexId = apex.id;
-        const s = STRATEGIES[apex.strategy];
-        this.log(
-          'apex',
-          `新的顶级掠食者登基：#${apex.id}（${s.zh}，猎杀 ${apex.kills}，第 ${apex.generation} 代）`,
-          `New apex predator: #${apex.id} (${s.en}, ${apex.kills} kills, gen ${apex.generation})`,
-        );
-      }
+      // 记录当前最具攻击性的个体，但不写成「登基」这类胜负叙事
+      if (apex && apex.id !== this.apexId) this.apexId = apex.id;
 
       if (p === 0) this.log('extinction', '大灭绝：培养皿中所有生命已消亡', 'Extinction: all life in the dish has perished');
     }
@@ -1433,10 +1427,11 @@ export class Simulation {
           if (!route.requires.every((r) => organs.has(r))) continue;
           colony.route = routeId;
           colony.routeBorn = this.tick;
+          const firstTime = !this.seenRoutes.has(routeId);
           this.seenRoutes.add(routeId);
           const c = this.colonyCenter(colony);
           this.effects.push({ type: 'earth', x: c.x, y: c.y, tick: this.tick });
-          this.log(
+          if (firstTime) this.log(
             'route',
             `演化里程碑：多细胞体走出「${route.zh}」—— ${route.perkZh}（现实原型：${route.realZh}）`,
             `Milestone: the colony follows the ${route.en} — ${route.perkEn} (real analogue: ${route.realEn})`,
@@ -2041,7 +2036,7 @@ export class Simulation {
         this.lastCannibalLogTick = this.tick;
         this.log(
           'cannibal',
-          `食同族：猎手 #${killer.id} 吞噬了同族 #${victim.id}`,
+          `同类相食：#${killer.id} 摄入了同族 #${victim.id} 的残体`,
           `Cannibalism: hunter #${killer.id} devoured its own kind #${victim.id}`,
         );
       }

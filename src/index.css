@@ -5,65 +5,65 @@
 @tailwind utilities;
 
 /* ══════════════════════════════════════════════════════════════
-   设计方向：显微下的实验记录
+   Petri Lab · 演化实验台 — 设计系统
    ---------------------------------------------------------------
-   刻意选型，不吃自动化的默认值：
-     · 强调色  黄铜 `#d9a441`（仪器刻度盘）—— 不在靛蓝/紫罗兰带
-     · 中性色  暖石墨 ramp（纸与工作台的暖调），不是库存 slate
-     · 字体    IBM Plex Serif（标题）/ Sans（界面）/ Mono（数据），
-               同一工程感超级家族，三个声部，不是 Inter/Geist
-     · 深度    表面层级 + 发丝线，零霓虹辉光
-     · 圆角    4 / 8 / 14 / 20 的真实刻度，胶囊只留给用户点名要的控件
+   依据《设计复审与重构 v2》第 05 章：字阶、色彩、空间、动效四组，
+   所有界面只从这四组取值。
+
+   材质分层：玻璃只用于控制层（顶栏、侧栏、工具条、抽屉），
+   内容层（培养皿、知识卡正文）一律实色，不用玻璃（materials.md › Liquid Glass）。
    ══════════════════════════════════════════════════════════════ */
 
 :root {
-  /* 暖石墨中性 ramp */
-  --ink-0: #100f0d; /* 页面底 */
-  --ink-1: #171512; /* 面板 */
-  --ink-2: #1e1b17; /* 抬升面 */
-  --ink-3: #2a2620; /* 强边 / 激活行 */
-  --hair: rgba(239, 233, 222, 0.1); /* 发丝线 */
+  /* ── 墨底与表面（实色内容层） ── */
+  --ink: #0b0f0c;
+  --surface-1: #101613;
+  --surface-2: #16201a;
+  --surface-3: #1d2921;
+  --line: rgba(233, 240, 230, 0.1);
+  --line-strong: rgba(233, 240, 230, 0.18);
 
-  /* 文字三档 */
-  --text-1: #efe9de;
-  --text-2: #aaa398;
-  --text-3: #857f74;
+  /* ── 文字三档：正文/次级/说明，对比度按 4.5:1 校核 ── */
+  --text-1: #eef3ea;
+  --text-2: rgba(238, 243, 234, 0.7);
+  --text-3: rgba(238, 243, 234, 0.48);
 
-  /* 唯一强调色：黄铜 */
-  --accent: #d9a441;
-  --accent-ink: #1a1508; /* 强调色上的文字 */
-  --accent-wash: rgba(217, 164, 65, 0.12);
+  /* ── 语义色（报告 05 章） ── */
+  --moss: #2f5d45; /* 苔绿 · 主色 */
+  --bud: #b4e05a; /* 嫩芽 · 强调 */
+  --chemo: #3f93a3; /* 化能青 */
+  --hunter: #c4603f; /* 猎手橙 */
+  --agar: #cbae7e; /* 琼脂砂 */
+  --ink-canvas: #0b0f0c;
 
-  /* 生态位数据色 —— 全部避开靛蓝/紫罗兰带 */
-  --c-photo: #84b96b; /* 叶绿素绿 */
-  --c-chemo: #b5652e; /* 硫锈 */
-  --c-decomp: #d4748e; /* 伊红玫 */
-  --c-symb: #4fb3c4; /* 甲苯胺蓝 */
-  --c-hunter: #e2663f; /* 番红橙 */
-  --c-gather: #d6c48f; /* 砂 */
+  /* 生态位色 */
+  --c-photo: #8fc07a;
+  --c-chemo: #3f93a3;
+  --c-decomp: #cba57c;
+  --c-symb: #7fc4c9;
+  --c-hunter: #c4603f;
+  --c-gather: #cbbf94;
 
-  /* 职能色 */
-  --r-core: #c9a227;
-  --r-worker: #84b96b;
-  --r-guard: #e2663f;
-  --r-brooder: #4fb3c4;
-  --r-nurse: #d6c48f;
+  /* ── 圆角刻度 ── */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 999px;
 
-  /* 圆角刻度 */
-  --r-xs: 4px; /* 键帽、标签 */
-  --r-sm: 8px; /* 行、输入框、按钮 */
-  --r-md: 14px; /* 卡片 */
-  --r-lg: 20px; /* 面板 */
-  --r-pill: 999px; /* 仅限胶囊控件 */
+  /* ── 阴影：靠表面与发丝线，不发光 ── */
+  --lift-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --lift-2: 0 10px 30px -18px rgba(0, 0, 0, 0.9);
+  --lift-3: 0 28px 70px -30px rgba(0, 0, 0, 0.95);
+  --top-edge: inset 0 1px 0 rgba(240, 248, 236, 0.07);
 
-  /* 阴影：中性，靠表面层级与发丝线，不发光 */
-  --lift-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --lift-md: 0 8px 24px -12px rgba(0, 0, 0, 0.7);
-  --lift-lg: 0 24px 56px -24px rgba(0, 0, 0, 0.85);
-  --top-edge: inset 0 1px 0 rgba(239, 233, 222, 0.07);
-
-  /* 唯一一条缓动曲线 */
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* ── 动效：两条曲线，强调用轻微过冲，常态无过冲 ── */
+  --ease-emphasis: cubic-bezier(0.34, 1.56, 0.64, 1); /* 260ms */
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1); /* 400ms */
+  --dur-fast: 160ms;
+  --dur-base: 260ms;
+  --dur-view: 400ms;
 }
 
 * {
@@ -78,151 +78,131 @@ body,
 
 body {
   margin: 0;
-  background: var(--ink-0);
+  background: var(--ink);
   color: var(--text-1);
-  font-family: 'IBM Plex Sans', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
-  font-size: 14px;
-  line-height: 1.55;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: -0.006em;
   overflow: hidden;
   overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* ───────── 背景：静态的工作台，而不是漂浮的星云 ───────── */
+button {
+  font: inherit;
+  color: inherit;
+}
 
-.bench {
+/* ───────── 工作台背景：一块安静的实验台面 ───────── */
+
+.bench-bg {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(120% 90% at 50% 118%, rgba(217, 164, 65, 0.09), transparent 58%),
-    radial-gradient(90% 70% at 50% -18%, rgba(79, 179, 196, 0.06), transparent 60%),
-    linear-gradient(180deg, #0c0b0a 0%, #100f0d 46%, #14120e 100%);
+    radial-gradient(90% 70% at 50% 120%, rgba(180, 224, 90, 0.07), transparent 62%),
+    radial-gradient(80% 60% at 50% -20%, rgba(63, 147, 163, 0.06), transparent 60%),
+    linear-gradient(180deg, #080b09 0%, #0b0f0c 44%, #0e1410 100%);
 }
 
-/* 测量网格：给玻璃一点可折射的东西，同时读起来像实验记录纸 */
-.bench::after {
+.bench-bg::after {
   content: '';
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(239, 233, 222, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(239, 233, 222, 0.035) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(120% 90% at 50% 50%, #000 35%, transparent 78%);
+    linear-gradient(rgba(238, 243, 234, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(238, 243, 234, 0.03) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(120% 90% at 50% 40%, #000 30%, transparent 80%);
 }
 
-/* ───────── 玻璃材质 ─────────
-   保留 Liquid Glass（这是明确提出的设计语言，属于既定决策），
-   但去掉装饰：没有彩虹折射边、没有循环扫光、没有霓虹外发光。 */
-
 @layer components {
+  /* ── 控制层材质：玻璃只出现在这里 ── */
   .glass {
     position: relative;
-    background: rgba(26, 23, 19, 0.7);
-    border: 1px solid rgba(239, 233, 222, 0.13);
-    box-shadow: var(--lift-md), var(--top-edge);
-    -webkit-backdrop-filter: blur(18px) saturate(1.12);
-    backdrop-filter: blur(18px) saturate(1.12);
+    background: rgba(17, 24, 19, 0.74);
+    border: 1px solid var(--line);
+    box-shadow: var(--lift-2), var(--top-edge);
+    -webkit-backdrop-filter: blur(20px) saturate(1.1);
+    backdrop-filter: blur(20px) saturate(1.1);
   }
 
   .glass-strong {
-    background: rgba(22, 20, 16, 0.9);
-    border-color: rgba(239, 233, 222, 0.16);
-    box-shadow: var(--lift-lg), var(--top-edge);
+    background: rgba(14, 20, 16, 0.9);
+    border-color: var(--line-strong);
+    box-shadow: var(--lift-3), var(--top-edge);
   }
 
-  .glass-soft {
-    background: rgba(30, 27, 23, 0.5);
-    border: 1px solid rgba(239, 233, 222, 0.07);
-    box-shadow: var(--top-edge);
+  /* ── 内容层：实色，不用玻璃 ── */
+  .surface {
+    background: var(--surface-1);
+    border: 1px solid var(--line);
   }
 
-  /* 顶部一道极窄的高光，给出厚度感而不是发光 */
-  .glass::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    border-top: 1px solid rgba(239, 233, 222, 0.13);
-    pointer-events: none;
+  .surface-2 {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
   }
 
-  /* ── 胶囊：只用在用户点名要的控件上 ── */
-  .capsule {
-    border-radius: var(--r-pill);
+  .hairline {
+    height: 1px;
+    background: var(--line);
   }
 
-  .capsule-btn {
+  /* ── 触控目标：移动端 ≥ 44px ── */
+  .tap {
+    min-width: 44px;
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
-    border-radius: var(--r-pill);
-    transition:
-      transform 0.16s var(--ease),
-      background-color 0.16s var(--ease),
-      border-color 0.16s var(--ease),
-      color 0.16s var(--ease);
   }
 
-  .capsule-btn:hover {
-    transform: translateY(-1px);
+  /* ── 文本角色 ── */
+  .display {
+    font-size: clamp(34px, 5.4vw, 62px);
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    font-weight: 600;
   }
 
-  .capsule-btn:active {
-    transform: translateY(0) scale(0.98);
+  .title {
+    font-size: 20px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    font-weight: 600;
   }
 
-  /* ── 从触发按钮生长出来的展开动效 ── */
-  .pop-in {
-    animation: glass-pop 0.42s var(--ease) both;
-    will-change: transform, opacity;
-  }
-
-  .pop-out {
-    animation: glass-collapse 0.26s var(--ease) both;
-    will-change: transform, opacity;
-  }
-
-  @keyframes glass-pop {
-    0% {
-      opacity: 0;
-      transform: scale(0.24);
-      filter: blur(8px);
-    }
-    55% {
-      opacity: 1;
-      filter: blur(0);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1);
-      filter: blur(0);
-    }
-  }
-
-  @keyframes glass-collapse {
-    0% {
-      opacity: 1;
-      transform: scale(1);
-      filter: blur(0);
-    }
-    100% {
-      opacity: 0;
-      transform: scale(0.26);
-      filter: blur(6px);
-    }
-  }
-
-  /* ── 文本角色 ──
-     不用全大写 + 宽字距（小标签用等宽 + 常规字距） */
-  .label-xs {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-size: 10px;
-    line-height: 1.4;
-    letter-spacing: 0.04em;
+  .subtitle {
+    font-size: 17px;
+    line-height: 1.35;
+    letter-spacing: -0.012em;
     font-weight: 500;
+  }
+
+  .body {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--text-2);
+  }
+
+  .caption {
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
+    color: var(--text-3);
+  }
+
+  .overline {
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    font-weight: 600;
   }
 
   .num {
@@ -231,75 +211,10 @@ body {
     font-feature-settings: 'tnum';
   }
 
-  /* 标题用衬线，制造「记录本」而不是「仪表盘」的味道 */
-  .display {
-    font-family: 'IBM Plex Serif', 'Songti SC', 'SimSun', 'Noto Serif CJK SC', serif;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-  }
-
-  /* ── 滑杆：胶囊轨道 ── */
-  .slider {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 100%;
-    height: 20px;
-    background: transparent;
-    cursor: pointer;
-  }
-
-  .slider::-webkit-slider-runnable-track {
-    height: 4px;
-    border-radius: var(--r-pill);
-    background: linear-gradient(
-      90deg,
-      var(--track-c, var(--accent)) 0%,
-      var(--track-c, var(--accent)) var(--pct, 50%),
-      rgba(239, 233, 222, 0.12) var(--pct, 50%),
-      rgba(239, 233, 222, 0.12) 100%
-    );
-  }
-
-  .slider::-moz-range-track {
-    height: 4px;
-    border-radius: var(--r-pill);
-    background: rgba(239, 233, 222, 0.12);
-  }
-
-  .slider::-moz-range-progress {
-    height: 4px;
-    border-radius: var(--r-pill);
-    background: var(--track-c, var(--accent));
-  }
-
-  .slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 13px;
-    height: 13px;
-    margin-top: -4.5px;
-    border-radius: var(--r-pill);
-    background: var(--text-1);
-    border: 1px solid rgba(0, 0, 0, 0.4);
-    box-shadow: var(--lift-sm);
-    transition: transform 0.14s var(--ease);
-  }
-
-  .slider::-webkit-slider-thumb:hover {
-    transform: scale(1.15);
-  }
-
-  .slider::-moz-range-thumb {
-    width: 13px;
-    height: 13px;
-    border-radius: var(--r-pill);
-    background: var(--text-1);
-    border: 1px solid rgba(0, 0, 0, 0.4);
-  }
-
   /* ── 滚动条 ── */
   .scroll-thin {
     scrollbar-width: thin;
-    scrollbar-color: rgba(239, 233, 222, 0.18) transparent;
+    scrollbar-color: rgba(238, 243, 234, 0.16) transparent;
   }
 
   .scroll-thin::-webkit-scrollbar {
@@ -308,29 +223,98 @@ body {
   }
 
   .scroll-thin::-webkit-scrollbar-thumb {
-    background: rgba(239, 233, 222, 0.16);
-    border-radius: var(--r-pill);
-  }
-
-  .scroll-thin::-webkit-scrollbar-thumb:hover {
-    background: rgba(239, 233, 222, 0.28);
+    background: rgba(238, 243, 234, 0.16);
+    border-radius: 999px;
   }
 
   .scroll-thin::-webkit-scrollbar-track {
     background: transparent;
   }
+
+  /* ── 滑杆 ── */
+  .slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 24px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      var(--track-c, var(--bud)) 0%,
+      var(--track-c, var(--bud)) var(--pct, 50%),
+      rgba(238, 243, 234, 0.14) var(--pct, 50%),
+      rgba(238, 243, 234, 0.14) 100%
+    );
+  }
+
+  .slider::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(238, 243, 234, 0.14);
+  }
+
+  .slider::-moz-range-progress {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--track-c, var(--bud));
+  }
+
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -6px;
+    border-radius: 999px;
+    background: #f4f8ef;
+    border: 1px solid rgba(0, 0, 0, 0.35);
+    box-shadow: var(--lift-1);
+  }
+
+  .slider::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: #f4f8ef;
+    border: 1px solid rgba(0, 0, 0, 0.35);
+  }
 }
 
-/* ───────── 提示气泡 ───────── */
+/* ───────── 动效 ───────── */
 
-.tooltip-bubble {
-  animation: bubble-in 0.2s var(--ease) both;
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-@keyframes bubble-in {
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pop-emphasis {
   0% {
     opacity: 0;
     transform: scale(0.94);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.012);
   }
   100% {
     opacity: 1;
@@ -338,56 +322,87 @@ body {
   }
 }
 
-/* ───────── 数值跳动：只在真的有变化时闪一下 ───────── */
-
-.flash-once {
-  animation: flash-once 0.5s ease;
-}
-
-@keyframes flash-once {
-  0% {
-    color: var(--accent);
-  }
-  100% {
-    color: inherit;
-  }
-}
-
-/* 顶部提示条：自带 -50% 位移，避免覆盖外层的居中变换 */
-@keyframes toast-in {
+@keyframes sheet-up {
   from {
     opacity: 0;
-    transform: translate(-50%, -10px);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: translateY(0);
   }
 }
 
-/* 事件播报进入 */
-.event-in {
-  animation: event-in 0.34s var(--ease) both;
+.anim-rise {
+  animation: rise-in var(--dur-view) var(--ease-standard) both;
 }
 
-@keyframes event-in {
+.anim-fade {
+  animation: fade-in var(--dur-base) var(--ease-standard) both;
+}
+
+.anim-pop {
+  animation: pop-emphasis var(--dur-base) var(--ease-emphasis) both;
+}
+
+.anim-sheet {
+  animation: sheet-up var(--dur-view) var(--ease-standard) both;
+}
+
+/* 图鉴解锁：一次缩放 + 一圈光晕，不是礼花（报告 09 章） */
+@keyframes unlock-halo {
   0% {
-    opacity: 0;
-    transform: translateX(-8px);
+    box-shadow: 0 0 0 0 rgba(180, 224, 90, 0.5);
   }
   100% {
-    opacity: 1;
-    transform: translateX(0);
+    box-shadow: 0 0 0 18px rgba(180, 224, 90, 0);
   }
 }
 
-/* 减少动效偏好：全部装饰性动效停掉 */
+.unlock-halo {
+  animation: unlock-halo 900ms var(--ease-standard) 1;
+}
+
+/* 干预落位：200ms 内可感知（报告 03 章 F3） */
+@keyframes land-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.land-pulse {
+  animation: land-pulse 260ms var(--ease-emphasis) both;
+}
+
+/* 事件流进入 */
+.event-in {
+  animation: rise-in 300ms var(--ease-standard) both;
+}
+
+/* 减少动态效果：去掉位移与缩放，只保留淡入（accessibility.md › Reduce Motion） */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.001ms !important;
+    animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* 打印实验报告：只留正文 */
+@media print {
+  body {
+    overflow: visible;
+    background: #fff;
+    color: #111;
+  }
+  .no-print {
+    display: none !important;
   }
 }
