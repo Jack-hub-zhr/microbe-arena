@@ -10,7 +10,12 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { FinishShader, createAgarBump, createBenchTexture, createStudioEnvironment } from '../three/studio';
 import { CELL_ROLES } from '../engine/Simulation';
 import { ROUTES } from '../engine/lineages';
 import { STRATEGY_COLOR } from './ui/Kit';
@@ -25,6 +30,7 @@ interface Props {
   toolRef: React.MutableRefObject<ToolId>;
   selectedId: number | null;
   onSelect: (id: number | null) => void;
+  onError?: () => void;
 }
 
 const DISH_R = 9.6;
@@ -152,29 +158,49 @@ const EFFECT_STYLE: Record<SimEffect['type'], { color: number; scale: number; li
   earth: { color: 0xd8c68a, scale: 15, life: 2.2 },
 };
 
-export default function PetriScene({ engine, toolRef, selectedId, onSelect }: Props) {
+export default function PetriScene({ engine, toolRef, selectedId, onSelect, onError }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
   const selectedRef = useRef(selectedId);
   const onSelectRef = useRef(onSelect);
+  const onErrorRef = useRef(onError);
   selectedRef.current = selectedId;
   onSelectRef.current = onSelect;
+  onErrorRef.current = onError;
 
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return;
+    try {
 
     const S = DISH_R / engine.config.radius;
 
     /* ── 渲染器 / 场景 / 相机 ── */
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
     renderer.setSize(mount.clientWidth || 1, mount.clientHeight || 1);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.02;
+    renderer.toneMappingExposure = 1.12;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    // 软件渲染（SwiftShader / llvmpipe）直接降档，避免把 GPU 进程拖死
+    const gl = renderer.getContext();
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const gpuName = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) ?? '') : '';
+    const softwareGL = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);
+    if (softwareGL) {
+      renderer.shadowMap.enabled = false;
+      renderer.setPixelRatio(1);
+    }
+
     mount.appendChild(renderer.domElement);
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      console.warn('[PetriScene] WebGL 上下文丢失，切换到 2D');
+      onErrorRef.current?.();
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
 
     const scene = new THREE.Scene();
     const bgDay = new THREE.Color(0x0d1b18);
@@ -184,10 +210,10 @@ export default function PetriScene({ engine, toolRef, selectedId, onSelect }: Pr
     const fog = new THREE.Fog(0x0d1b18, 36, 82);
     scene.fog = fog;
 
-    const camera = new THREE.PerspectiveCamera(44, (mount.clientWidth || 1) / (mount.clientHeight || 1), 0.1, 220);
+    const camera = new THREE.PerspectiveCamera(40, (mount.clientWidth || 1) / (mount.clientHeight || 1), 0.1, 220);
     const camParam = parseFloat(new URLSearchParams(window.location.search).get('cam') ?? '');
     const camScale = Number.isFinite(camParam) ? Math.max(0.14, Math.min(1.6, camParam)) : 1;
-    camera.position.set(0, 19 * camScale, 20.5 * camScale);
+    camera.position.set(0, 17 * camScale, 25 * camScale);
 
     const fitCamera = () => {
       const w = mount.clientWidth || 1;
@@ -195,59 +221,152 @@ export default function PetriScene({ engine, toolRef, selectedId, onSelect }: Pr
       const aspect = w / h;
       const portrait = aspect < 0.95;
       const k = portrait ? Math.min(1.66, 0.82 / Math.max(0.46, aspect)) : 1;
-      camera.position.set(0, 19.5 * k * camScale, 20 * k * camScale);
+      camera.position.set(0, 17.5 * k * camScale, 25 * k * camScale);
       camera.updateProjectionMatrix();
     };
     fitCamera();
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.08;
+    controls.dampingFactor = 0.07;
+    controls.enablePan = false;
+    controls.rotateSpeed = 0.55;
+    controls.zoomSpeed = 0.7;
     controls.minDistance = 4;
     controls.maxDistance = 120;
     controls.maxPolarAngle = Math.PI * 0.49;
     controls.target.set(0, 0, 0);
     controls.update();
 
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    const envRT = createStudioEnvironment(renderer);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.36;
+    scene.environmentIntensity = 0.85;
 
-    /* ── 灯光 ── */
-    const hemi = new THREE.HemisphereLight(0xa8e6dd, 0x08120b, 0.4);
+    /* ── 胶片：Bloom 只在最亮处溢一点，收尾加暗角与颗粒 ── */
+    const composer = new EffectComposer(renderer);
+    composer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
+    composer.addPass(new RenderPass(scene, camera));
+    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.26, 0.55, 0.86);
+    composer.addPass(bloom);
+    composer.addPass(new OutputPass());
+    const finishPass = new ShaderPass(FinishShader);
+    composer.addPass(finishPass);
+
+    /* ── 灯光：一主一辅一轮廓，模拟微距影棚 ── */
+    const hemi = new THREE.HemisphereLight(0xbfe8e2, 0x050a06, 0.55);
     scene.add(hemi);
-    const key = new THREE.DirectionalLight(0xfff4e2, 1.05);
-    key.position.set(10, 22, 8);
+
+    const key = new THREE.DirectionalLight(0xfff1dd, 2.0);
+    key.position.set(-11, 24, 13);
     key.castShadow = true;
-    key.shadow.mapSize.set(768, 768);
+    key.shadow.mapSize.set(2048, 2048);
     key.shadow.camera.near = 1;
     key.shadow.camera.far = 90;
-    key.shadow.camera.left = -30;
-    key.shadow.camera.right = 30;
-    key.shadow.camera.top = 30;
-    key.shadow.camera.bottom = -30;
-    key.shadow.bias = -0.0009;
-    key.shadow.normalBias = 0.03;
-    key.shadow.radius = 3;
+    key.shadow.camera.left = -26;
+    key.shadow.camera.right = 26;
+    key.shadow.camera.top = 26;
+    key.shadow.camera.bottom = -26;
+    key.shadow.bias = -0.00035;
+    key.shadow.normalBias = 0.018;
+    key.shadow.radius = 4;
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0x9dc4c0, 0.65);
-    rim.position.set(-14, 9, -12);
+
+    const spot = new THREE.SpotLight(0xe9fff6, 320, 80, Math.PI * 0.3, 0.95, 2);
+    spot.position.set(2, 30, 4);
+    spot.target.position.set(0, 0, 0);
+    spot.castShadow = false;
+    scene.add(spot);
+    scene.add(spot.target);
+
+    const rim = new THREE.DirectionalLight(0x9fd4ff, 1.5);
+    rim.position.set(-16, 7, -14);
     scene.add(rim);
-    const fill = new THREE.PointLight(0xb4e05a, 0.3, 42);
-    fill.position.set(0, 6, 0);
+
+    const fill = new THREE.PointLight(0x9fd8a8, 18, 40, 2);
+    fill.position.set(6, 4, 8);
     scene.add(fill);
 
-    /* ── 培养皿 ── */
-    const agarTexture = createAgarTexture(768);
+    /* ── 台面：深色石材，接住接触阴影 ── */
+    const benchTexture = createBenchTexture(1024);
+    benchTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const benchMat = new THREE.MeshPhysicalMaterial({
+      map: benchTexture,
+      color: 0xffffff,
+      roughness: 0.46,
+      metalness: 0.18,
+      clearcoat: 0.5,
+      clearcoatRoughness: 0.42,
+      envMapIntensity: 0.9,
+    });
+    const bench = new THREE.Mesh(new THREE.CircleGeometry(38, 96), benchMat);
+    bench.rotation.x = -Math.PI / 2;
+    bench.position.y = -0.9;
+    bench.receiveShadow = true;
+    scene.add(bench);
+
+    // 假接触阴影：在真实阴影外再压一圈，皿底不会「浮」在桌面上
+    const contactCanvas = document.createElement('canvas');
+    contactCanvas.width = 256;
+    contactCanvas.height = 256;
+    const cctx = contactCanvas.getContext('2d')!;
+    const cg = cctx.createRadialGradient(128, 128, 60, 128, 128, 128);
+    cg.addColorStop(0, 'rgba(0,0,0,.72)');
+    cg.addColorStop(0.72, 'rgba(0,0,0,.34)');
+    cg.addColorStop(1, 'rgba(0,0,0,0)');
+    cctx.fillStyle = cg;
+    cctx.fillRect(0, 0, 256, 256);
+    const contactTex = new THREE.CanvasTexture(contactCanvas);
+    const contact = new THREE.Mesh(
+      new THREE.PlaneGeometry(34, 34),
+      new THREE.MeshBasicMaterial({ map: contactTex, transparent: true, depthWrite: false, opacity: 0.9 }),
+    );
+    contact.rotation.x = -Math.PI / 2;
+    contact.position.y = -0.895;
+    scene.add(contact);
+
+    /* ── 培养皿：琼脂、玻璃壁、皿沿 ── */
+    const agarBump = createAgarBump(512);
+    agarBump.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const agarTexture = createAgarTexture(1024);
     agarTexture.colorSpace = THREE.SRGBColorSpace;
     agarTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    const agarMat = new THREE.MeshStandardMaterial({ map: agarTexture, roughness: 0.36, metalness: 0.03 });
-    const agar = new THREE.Mesh(new THREE.CircleGeometry(DISH_R, 160), agarMat);
+    const agarMat = new THREE.MeshPhysicalMaterial({
+      map: agarTexture,
+      bumpMap: agarBump,
+      bumpScale: 0.55,
+      roughness: 0.3,
+      metalness: 0,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.26,
+      sheen: 0.4,
+      sheenRoughness: 0.55,
+      sheenColor: new THREE.Color('#cfe8b8'),
+      envMapIntensity: 1.15,
+    });
+    const agar = new THREE.Mesh(new THREE.CircleGeometry(DISH_R, 192), agarMat);
     agar.rotation.x = -Math.PI / 2;
     agar.position.y = 0.001;
     agar.receiveShadow = true;
     scene.add(agar);
+
+    // 琼脂边缘的弯月面：真实皿里最亮的一圈水线
+    const meniscusMat = new THREE.MeshPhysicalMaterial({
+      color: 0xd9f2df,
+      roughness: 0.05,
+      metalness: 0,
+      transparent: true,
+      opacity: 0.3,
+      clearcoat: 1,
+      clearcoatRoughness: 0.02,
+      envMapIntensity: 2.2,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const meniscus = new THREE.Mesh(new THREE.RingGeometry(DISH_R - 0.42, DISH_R - 0.02, 160), meniscusMat);
+    meniscus.rotation.x = -Math.PI / 2;
+    meniscus.position.y = 0.02;
+    meniscus.renderOrder = 2;
+    scene.add(meniscus);
 
     const sheenTexture = createSheenTexture(512);
     const sheen = new THREE.Mesh(
@@ -265,61 +384,153 @@ export default function PetriScene({ engine, toolRef, selectedId, onSelect }: Pr
     scene.add(sheen);
 
     const base = new THREE.Mesh(
-      new THREE.CylinderGeometry(DISH_R + 0.55, DISH_R + 0.78, 0.7, 96),
-      new THREE.MeshStandardMaterial({ color: 0x050a08, roughness: 0.94 }),
+      new THREE.CylinderGeometry(DISH_R + 0.55, DISH_R + 0.82, 0.66, 128),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x070b09,
+        roughness: 0.42,
+        metalness: 0.55,
+        clearcoat: 0.6,
+        clearcoatRoughness: 0.3,
+        envMapIntensity: 1.3,
+      }),
     );
-    base.position.y = -0.42;
+    base.position.y = -0.43;
     base.receiveShadow = true;
+    base.castShadow = true;
     scene.add(base);
 
-    const glassMat = new THREE.MeshStandardMaterial({
-      color: 0xd4ece2,
-      roughness: 0.06,
-      metalness: 0.04,
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe6f7ef,
+      roughness: 0.035,
+      metalness: 0,
+      transmission: 0.96,
+      thickness: 0.85,
+      ior: 1.48,
+      attenuationColor: new THREE.Color('#d7f0e2'),
+      attenuationDistance: 5,
       transparent: true,
-      opacity: 0.15,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-      envMapIntensity: 2.4,
-    });
-    const wall = new THREE.Mesh(new THREE.CylinderGeometry(DISH_R + 0.26, DISH_R + 0.26, 1.6, 128, 1, true), glassMat);
-    wall.position.y = 0.78;
-    wall.renderOrder = 3;
-    scene.add(wall);
-
-    const rimMat = new THREE.MeshPhysicalMaterial({
-      color: 0xe9f6ee,
-      roughness: 0.05,
-      transparent: true,
-      opacity: 0.4,
+      opacity: 1,
       side: THREE.DoubleSide,
       depthWrite: false,
       envMapIntensity: 2.6,
       clearcoat: 1,
-      clearcoatRoughness: 0.04,
+      clearcoatRoughness: 0.02,
     });
-    const rimMesh = new THREE.Mesh(new THREE.TorusGeometry(DISH_R + 0.26, 0.072, 14, 128), rimMat);
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(DISH_R + 0.26, DISH_R + 0.26, 1.7, 160, 1, true), glassMat);
+    wall.position.y = 0.8;
+    wall.renderOrder = 3;
+    scene.add(wall);
+
+    const rimMat = new THREE.MeshPhysicalMaterial({
+      color: 0xf2fff8,
+      roughness: 0.02,
+      transmission: 0.45,
+      thickness: 0.5,
+      ior: 1.5,
+      transparent: true,
+      opacity: 0.95,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      envMapIntensity: 3,
+      clearcoat: 1,
+      clearcoatRoughness: 0.02,
+    });
+    const rimMesh = new THREE.Mesh(new THREE.TorusGeometry(DISH_R + 0.26, 0.075, 18, 160), rimMat);
     rimMesh.rotation.x = Math.PI / 2;
-    rimMesh.position.y = 1.58;
+    rimMesh.position.y = 1.63;
     rimMesh.renderOrder = 4;
     scene.add(rimMesh);
 
-    const bottomGlass = new THREE.Mesh(new THREE.CylinderGeometry(DISH_R + 0.26, DISH_R + 0.26, 0.06, 128), glassMat);
+    const bottomGlass = new THREE.Mesh(new THREE.CylinderGeometry(DISH_R + 0.26, DISH_R + 0.26, 0.07, 160), glassMat);
     bottomGlass.position.y = -0.02;
     bottomGlass.renderOrder = 2;
     scene.add(bottomGlass);
 
+    // 皿壁上的冷凝水珠：点的光会把它们点亮，玻璃立刻有了「用过的」质感
+    const dropMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      roughness: 0.02,
+      transmission: 0.8,
+      thickness: 0.2,
+      ior: 1.33,
+      transparent: true,
+      opacity: 0.9,
+      envMapIntensity: 2.4,
+      clearcoat: 1,
+    });
+    const DROPS = 110;
+    const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), dropMat, DROPS);
+    const dropDummy = new THREE.Object3D();
+    for (let i = 0; i < DROPS; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const rr = DISH_R + 0.265;
+      const yy = 0.16 + Math.random() * 1.32;
+      const sc = 0.022 + Math.pow(Math.random(), 2.4) * 0.07;
+      dropDummy.position.set(Math.cos(ang) * rr, yy, Math.sin(ang) * rr);
+      dropDummy.scale.set(sc * (1 + Math.random() * 0.8), sc, sc);
+      dropDummy.rotation.set(0, -ang, 0);
+      dropDummy.updateMatrix();
+      drops.setMatrixAt(i, dropDummy.matrix);
+    }
+    drops.instanceMatrix.needsUpdate = true;
+    drops.renderOrder = 5;
+    scene.add(drops);
+
+    /* ── 空气里的微尘：给画面一点景深和体积感 ── */
+    const dustCanvas = document.createElement('canvas');
+    dustCanvas.width = 64;
+    dustCanvas.height = 64;
+    const dctx = dustCanvas.getContext('2d')!;
+    const dg = dctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    dg.addColorStop(0, 'rgba(235,255,244,.9)');
+    dg.addColorStop(0.35, 'rgba(210,240,225,.35)');
+    dg.addColorStop(1, 'rgba(210,240,225,0)');
+    dctx.fillStyle = dg;
+    dctx.fillRect(0, 0, 64, 64);
+    const dustTex = new THREE.CanvasTexture(dustCanvas);
+    const dustCount = 260;
+    const dustPos = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i++) {
+      const r = Math.sqrt(Math.random()) * 16;
+      const a = Math.random() * Math.PI * 2;
+      dustPos[i * 3] = Math.cos(a) * r;
+      dustPos[i * 3 + 1] = 0.4 + Math.pow(Math.random(), 1.7) * 7.5;
+      dustPos[i * 3 + 2] = Math.sin(a) * r;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    const dustMat = new THREE.PointsMaterial({
+      size: 0.085,
+      map: dustTex,
+      transparent: true,
+      opacity: 0.5,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      sizeAttenuation: true,
+      color: 0xdff6e8,
+    });
+    const dust = new THREE.Points(dustGeo, dustMat);
+    scene.add(dust);
+
     /* ── 四种基础形态：球菌 / 杆菌 / 螺旋菌 / 变形虫 ── */
     const bodyMat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
-      roughness: 0.34,
+      roughness: 0.26,
       metalness: 0,
-      clearcoat: 0.7,
-      clearcoatRoughness: 0.22,
-      envMapIntensity: 0.9,
-      sheen: 0.3,
-      sheenRoughness: 0.6,
-      sheenColor: new THREE.Color('#cfe8c9'),
+      transmission: 0.22,
+      thickness: 1.1,
+      ior: 1.36,
+      attenuationColor: new THREE.Color('#bfe6c4'),
+      attenuationDistance: 3.2,
+      clearcoat: 1,
+      clearcoatRoughness: 0.14,
+      iridescence: 0.28,
+      iridescenceIOR: 1.32,
+      iridescenceThicknessRange: [120, 380],
+      envMapIntensity: 1.35,
+      sheen: 0.7,
+      sheenRoughness: 0.42,
+      sheenColor: new THREE.Color('#d9f3cf'),
     });
 
     const makeCellMesh = (geo: THREE.BufferGeometry, cap: number) => {
@@ -597,28 +808,48 @@ export default function PetriScene({ engine, toolRef, selectedId, onSelect }: Pr
     /* ── 自适应画质 ── */
     const qParam = new URLSearchParams(window.location.search).get('q');
     const pinned = qParam === 'high' ? 2 : qParam === 'low' ? 0 : null;
-    let quality = 2;
+    let quality = softwareGL ? 1 : 2;
     let frameAcc = 0;
     let frameCount = 0;
 
     const applyQuality = () => {
       const dpr = window.devicePixelRatio || 1;
       if (quality === 2) {
-        renderer.setPixelRatio(Math.min(dpr, 1.25));
+        renderer.setPixelRatio(Math.min(dpr, 1.6));
         renderer.shadowMap.enabled = true;
         key.castShadow = true;
+        drops.visible = true;
+        dust.visible = true;
+        bodyMat.transmission = 0.22;
+        glassMat.transmission = 0.96;
+        glassMat.opacity = 1;
+        bodyMat.needsUpdate = true;
+        glassMat.needsUpdate = true;
       } else if (quality === 1) {
         renderer.setPixelRatio(Math.min(dpr, 1));
         renderer.shadowMap.enabled = false;
         key.castShadow = false;
+        drops.visible = false;
+        dust.visible = false;
+        bodyMat.transmission = 0;
+        glassMat.transmission = 0.28;
+        glassMat.opacity = 0.3;
+        bodyMat.needsUpdate = true;
+        glassMat.needsUpdate = true;
       } else {
         renderer.setPixelRatio(0.62);
         renderer.shadowMap.enabled = false;
         key.castShadow = false;
         sheen.visible = false;
+        drops.visible = false;
+        dust.visible = false;
       }
+      composer.setPixelRatio(renderer.getPixelRatio());
       renderer.shadowMap.needsUpdate = true;
-      renderer.setSize(mount.clientWidth || 1, mount.clientHeight || 1);
+      const w = mount.clientWidth || 1;
+      const h = mount.clientHeight || 1;
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
     };
 
     const resize = () => {
@@ -628,10 +859,12 @@ export default function PetriScene({ engine, toolRef, selectedId, onSelect }: Pr
       camera.aspect = w / h;
       fitCamera();
       renderer.setSize(w, h);
+      composer.setSize(w, h);
     };
     const ro = new ResizeObserver(resize);
     ro.observe(mount);
     resize();
+    if (softwareGL) applyQuality();
 
     /* ── 每帧 ── */
     const dummy = new THREE.Object3D();
@@ -645,6 +878,7 @@ export default function PetriScene({ engine, toolRef, selectedId, onSelect }: Pr
 
     const frame = () => {
       raf = requestAnimationFrame(frame);
+      try {
       const now = performance.now();
       const t = now / 1000;
       const rawDt = (now - lastTime) / 1000;
@@ -652,10 +886,11 @@ export default function PetriScene({ engine, toolRef, selectedId, onSelect }: Pr
 
       /* 光照随昼夜变化 */
       const light = engine.light;
-      key.intensity = 0.25 + light * 1.0;
-      hemi.intensity = 0.2 + light * 0.3;
-      rim.intensity = 0.28 + light * 0.55;
-      fill.intensity = 0.1 + light * 0.34;
+      key.intensity = 0.8 + light * 1.7;
+      hemi.intensity = 0.28 + light * 0.42;
+      rim.intensity = 0.45 + light * 1.35;
+      fill.intensity = 6 + light * 16;
+      spot.intensity = 160 + light * 520;
       bgCurrent.copy(bgNight).lerp(bgDay, light);
       scene.background = bgCurrent;
       fog.color.copy(bgCurrent);
@@ -960,8 +1195,10 @@ export default function PetriScene({ engine, toolRef, selectedId, onSelect }: Pr
       if (frameCount >= 14 || frameAcc > 1400) {
         const avg = frameAcc / frameCount;
         if (pinned !== null) {
-          quality = pinned;
-          applyQuality();
+          if (quality !== pinned) {
+            quality = pinned;
+            applyQuality();
+          }
         } else if (avg > 48 && quality > 0) {
           quality--;
           applyQuality();
@@ -974,7 +1211,14 @@ export default function PetriScene({ engine, toolRef, selectedId, onSelect }: Pr
       }
 
       controls.update();
-      renderer.render(scene, camera);
+      finishPass.uniforms.uTime.value = (now % 100000) / 1000;
+      if (quality === 2) composer.render();
+      else renderer.render(scene, camera);
+      } catch (err) {
+        cancelAnimationFrame(raf);
+        console.error('[PetriScene] 渲染中断，切换到 2D', err);
+        onErrorRef.current?.();
+      }
     };
     raf = requestAnimationFrame(frame);
 
@@ -983,9 +1227,10 @@ export default function PetriScene({ engine, toolRef, selectedId, onSelect }: Pr
       ro.disconnect();
       renderer.domElement.removeEventListener('pointerdown', onDown);
       renderer.domElement.removeEventListener('pointerup', onUp);
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       controls.dispose();
       envRT.dispose();
-      pmrem.dispose();
+      composer.dispose();
       scene.traverse((obj) => {
         const mesh = obj as THREE.Mesh;
         if (mesh.geometry) mesh.geometry.dispose();
@@ -998,6 +1243,10 @@ export default function PetriScene({ engine, toolRef, selectedId, onSelect }: Pr
       renderer.dispose();
       if (renderer.domElement.parentNode === mount) mount.removeChild(renderer.domElement);
     };
+    } catch (err) {
+      console.error('[PetriScene] WebGL 初始化失败，切换到 2D', err);
+      onErrorRef.current?.();
+    }
   }, [engine, toolRef]);
 
   return <div ref={mountRef} className="absolute inset-0" />;

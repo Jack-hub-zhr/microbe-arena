@@ -47,7 +47,7 @@ export default function RightRail({ engine, selected, onOpenTrait, onClearSelect
   }
 
   return (
-    <aside className="scroll-thin flex h-full min-h-0 flex-col overflow-y-auto rounded-[18px] border border-[var(--line)] bg-[rgba(16,23,18,.72)] backdrop-blur-xl">
+    <aside className="glass scroll-thin flex h-full min-h-0 flex-col overflow-y-auto rounded-[28px]">
       <Section title="种群构成" meta={`${total} 个体`}>
         <div className="flex items-center gap-4">
           <div className="relative">
@@ -97,31 +97,31 @@ export default function RightRail({ engine, selected, onOpenTrait, onClearSelect
         title="个体档案"
         action={
           selected ? (
-            <button onClick={onClearSelection} className="text-[11.5px] text-[var(--text-3)] hover:text-[var(--text-1)]">
+            <button onClick={onClearSelection} className="text-[11.5px] text-[var(--tint)] hover:opacity-80">
               取消选中
             </button>
           ) : undefined
         }
       >
         {!selected ? (
-          <div className="rounded-[12px] border border-dashed border-[var(--line-strong)] px-3 py-5 text-center">
+          <div className="rounded-[18px] border border-dashed border-white/15 px-3 py-6 text-center">
             <p className="text-[12.5px] text-[var(--text-2)]">点选培养皿里的任意一个细胞</p>
             <p className="caption mt-1">这里会显示它的形态、性状与知识卡</p>
           </div>
         ) : (
           <div>
             <div className="flex items-start gap-3">
-              <div className="h-[62px] w-[96px] shrink-0 overflow-hidden rounded-[10px] border border-[var(--line)] bg-black/25">
+              <div className="h-[62px] w-[96px] shrink-0 overflow-hidden rounded-[14px] bg-black/30 shadow-[inset_0_0_0_.5px_rgba(255,255,255,.1)]">
                 <MorphoArt id={formOf(selected)} showScale={false} className="h-full w-full" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="num text-[13px]">#{selected.id}</span>
-                  <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11px] text-[var(--text-2)]">
+                  <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] text-[var(--text-2)]">
                     {STRATEGY_LABEL[selected.strategy]}
                   </span>
                   {selected.role && (
-                    <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11px] text-[var(--text-3)]">
+                    <span className="rounded-full bg-white/[0.08] px-2 py-0.5 text-[11px] text-[var(--text-3)]">
                       {selected.role === 'core'
                         ? '核心'
                         : selected.role === 'worker'
@@ -142,7 +142,7 @@ export default function RightRail({ engine, selected, onOpenTrait, onClearSelect
                     <span>能量</span>
                     <span className="num">{selected.energy.toFixed(0)}</span>
                   </div>
-                  <Progress value={selected.energy / 100} tone="#b4e05a" />
+                  <Progress value={selected.energy / 100} tone="#30d158" />
                 </div>
               </div>
             </div>
@@ -158,7 +158,7 @@ export default function RightRail({ engine, selected, onOpenTrait, onClearSelect
                   <button
                     key={id}
                     onClick={() => onOpenTrait(id)}
-                    className="inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-white/[0.03] px-2 py-1 text-[11.5px] text-[var(--text-2)] hover:border-[var(--line-strong)] hover:text-[var(--text-1)]"
+                    className="inline-flex min-h-[32px] items-center gap-1 rounded-full bg-white/[0.07] px-2.5 py-1 text-[11.5px] text-[var(--text-2)] transition-colors active:bg-white/[0.14] hover:text-[var(--text-1)]"
                     style={{ borderColor: `${card.hue}40` }}
                   >
                     <span className="h-1.5 w-1.5 rounded-full" style={{ background: card.hue }} />
@@ -196,7 +196,7 @@ export default function RightRail({ engine, selected, onOpenTrait, onClearSelect
         </ul>
         <button
           onClick={onOpenJournal}
-          className={cx('mt-3 flex items-center gap-1 text-[11.5px] text-[var(--text-3)] hover:text-[var(--text-1)]')}
+          className={cx('mt-3 flex min-h-[36px] items-center gap-1 text-[11.5px] text-[var(--tint)] hover:opacity-80')}
         >
           想看得更远？在「实验记录」里复盘全部证据 <IconChevron size={11} />
         </button>

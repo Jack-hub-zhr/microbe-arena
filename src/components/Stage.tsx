@@ -16,6 +16,7 @@ interface Props {
   selected: Agent | null;
   onSelect: (id: number | null) => void;
   fallback: boolean;
+  onSceneError?: () => void;
   running: boolean;
   speed: number;
   onToggle: () => void;
@@ -45,6 +46,7 @@ export default function Stage({
   selected,
   onSelect,
   fallback,
+  onSceneError,
   running,
   speed,
   onToggle,
@@ -62,29 +64,29 @@ export default function Stage({
       className={
         bare
           ? 'relative h-full min-h-0 overflow-hidden'
-          : 'relative h-full min-h-0 overflow-hidden rounded-[18px] border border-[var(--line)] bg-[#070c09]'
+          : 'relative h-full min-h-0 overflow-hidden rounded-[28px] bg-black shadow-[inset_0_0_0_.5px_rgba(255,255,255,.12)]'
       }
     >
       {fallback ? (
         <Petri2D engine={engine} toolRef={toolRef} selectedId={selectedId} onSelect={onSelect} />
       ) : (
-        <PetriScene engine={engine} toolRef={toolRef} selectedId={selectedId} onSelect={onSelect} />
+        <PetriScene engine={engine} toolRef={toolRef} selectedId={selectedId} onSelect={onSelect} onError={onSceneError} />
       )}
 
       {bare ? null : (
       <>
       {/* 顶部说明：2D 降级时说清楚，不让用户以为坏了 */}
       {fallback && (
-        <div className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border border-[var(--line-strong)] bg-black/60 px-2.5 py-1 text-[10.5px] text-[var(--text-2)] backdrop-blur sm:px-3 sm:text-[11.5px]">
+        <div className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/45 px-3 py-1.5 text-[10.5px] text-[var(--text-2)] shadow-[inset_0_0_0_.5px_rgba(255,255,255,.12)] backdrop-blur-xl sm:text-[11.5px]">
           简化画面（2D）· 设备不支持 WebGL
         </div>
       )}
 
       {/* 左上：皿的标识 */}
-      <div className="pointer-events-none absolute left-4 top-3.5 z-10 hidden sm:block">
-        <div className="flex items-center gap-2 text-[11.5px] text-[var(--text-3)]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--bud)]" />
-          培养皿 · 直径 24 cm
+      <div className="pointer-events-none absolute left-3 top-3 z-10 hidden sm:block">
+        <div className="flex items-center gap-2 rounded-full bg-black/40 px-3 py-1.5 text-[11px] text-[var(--text-2)] shadow-[inset_0_0_0_.5px_rgba(255,255,255,.12)] backdrop-blur-xl">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--tint)] shadow-[0_0_8px_rgba(48,209,88,.8)]" />
+          培养皿 · 24 cm
         </div>
       </div>
 

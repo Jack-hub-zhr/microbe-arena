@@ -42,7 +42,7 @@ function detectWebGL(): boolean {
   if (new URLSearchParams(window.location.search).get('render') === '2d') return false;
   try {
     const c = document.createElement('canvas');
-    return Boolean(c.getContext('webgl2') || c.getContext('webgl'));
+    return Boolean(c.getContext('webgl2'));
   } catch {
     return false;
   }
@@ -95,11 +95,11 @@ export default function App() {
   const journalRef = useRef(journal);
   journalRef.current = journal;
 
-  const [fallback] = useState(() => !detectWebGL());
+  const [fallback, setFallback] = useState(() => !detectWebGL());
   const [, force] = useReducer((x: number) => x + 1, 0);
   const goalDone = useRef<Set<string>>(new Set());
 
-  const toast = useCallback((text: string, tone = '#b4e05a') => {
+  const toast = useCallback((text: string, tone = '#30d158') => {
     const id = Date.now() + Math.random();
     setToasts((prev) => [...prev.slice(-1), { id, text, tone }]);
     window.setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 4200);
@@ -157,14 +157,14 @@ export default function App() {
         saveCodex(next);
         setCodex(next);
         const fresh = next.traits.find((t) => !prev.traits.includes(t));
-        if (fresh) toast(`新性状已解锁 · ${TRAITS[fresh]?.zh ?? fresh}`, '#b4e05a');
+        if (fresh) toast(`新性状已解锁 · ${TRAITS[fresh]?.zh ?? fresh}`, '#30d158');
       }
 
       for (const g of GOALS) {
         const done = g.value(engine) >= g.target;
         if (done && !goalDone.current.has(g.id)) {
           goalDone.current.add(g.id);
-          toast(`观察目标达成 · ${g.zh}`, '#7fc4c9');
+          toast(`观察目标达成 · ${g.zh}`, '#30d158');
         }
       }
     }, 1000);
@@ -200,7 +200,7 @@ export default function App() {
     journalRef.current = next;
     setJournal(next);
     saveJournal(next);
-    toast('已记录此刻快照与证据', '#b4e05a');
+    toast('已记录此刻快照与证据', '#30d158');
   }, [engine, toast]);
 
   const doExport = useCallback(() => {
@@ -209,7 +209,7 @@ export default function App() {
     setJournal(merged);
     saveJournal(merged);
     downloadReport(merged, engine);
-    toast('实验报告已导出（单文件 HTML）', '#b4e05a');
+    toast('实验报告已导出（单文件 HTML）', '#30d158');
   }, [engine, toast]);
 
   const jump = useCallback(() => {
@@ -292,6 +292,7 @@ export default function App() {
                   selected={selected}
                   onSelect={onSelect}
                   fallback={fallback}
+                  onSceneError={() => setFallback(true)}
                   running={running}
                   speed={speed}
                   onToggle={() => setRunning((r) => !r)}
@@ -344,6 +345,7 @@ export default function App() {
                       selected={selected}
                       onSelect={onSelect}
                       fallback={fallback}
+                      onSceneError={() => setFallback(true)}
                       running={running}
                       speed={speed}
                       onToggle={() => setRunning((r) => !r)}
@@ -371,21 +373,21 @@ export default function App() {
                 )}
               </div>
               <nav
-                className="z-20 flex shrink-0 items-stretch justify-around border-t border-[var(--line)] bg-[rgba(11,15,12,.9)] backdrop-blur-xl"
+                className="ios-tabbar z-20 flex shrink-0 items-stretch justify-around"
                 style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
               >
                 {[
-                  { id: 'env' as MobileTab, label: '环境', icon: <IconSun size={17} /> },
-                  { id: 'dish' as MobileTab, label: '培养皿', icon: <IconCells size={17} /> },
-                  { id: 'profile' as MobileTab, label: '档案', icon: <IconChart size={17} /> },
+                  { id: 'env' as MobileTab, label: '环境', icon: <IconSun size={21} /> },
+                  { id: 'dish' as MobileTab, label: '培养皿', icon: <IconCells size={21} /> },
+                  { id: 'profile' as MobileTab, label: '档案', icon: <IconChart size={21} /> },
                 ].map((t) => (
                   <button
                     key={t.id}
                     onClick={() => setMobileTab(t.id)}
                     aria-selected={mobileTab === t.id}
                     className={cx(
-                      'tap flex flex-1 flex-col items-center justify-center gap-1 py-2 text-[10.5px]',
-                      mobileTab === t.id ? 'text-[var(--bud)]' : 'text-[var(--text-3)]',
+                      'flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 pb-1 pt-1.5 text-[10px] font-medium transition-colors active:opacity-60',
+                      mobileTab === t.id ? 'text-[var(--tint)]' : 'text-[var(--text-3)]',
                     )}
                   >
                     {t.icon}
@@ -413,11 +415,11 @@ export default function App() {
       </main>
 
       {/* 提示 */}
-      <div className="pointer-events-none fixed left-1/2 top-[108px] z-[60] flex w-[min(92vw,420px)] -translate-x-1/2 flex-col gap-2 sm:top-[68px]">
+      <div className="pointer-events-none fixed left-1/2 top-[80px] z-[60] flex w-[min(92vw,420px)] -translate-x-1/2 flex-col gap-2">
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="anim-rise rounded-[12px] border bg-[rgba(12,18,14,.94)] px-3.5 py-2.5 text-[12.5px] shadow-[var(--lift-3)] backdrop-blur"
+            className="glass-strong anim-rise flex items-center gap-2 rounded-[18px] px-4 py-3 text-[12.5px] shadow-[var(--lift-3)]"
             style={{ borderColor: `${t.tone}55`, color: 'var(--text-1)' }}
           >
             <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full align-middle" style={{ background: t.tone }} />

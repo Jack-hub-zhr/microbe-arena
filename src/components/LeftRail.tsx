@@ -53,7 +53,7 @@ function Slider({
 export default function LeftRail({ engine, refresh, tool, onTool, onDisturb }: Props) {
   const isDay = engine.light > 0.45;
   return (
-    <aside className="scroll-thin flex h-full min-h-0 flex-col overflow-y-auto rounded-[18px] border border-[var(--line)] bg-[rgba(16,23,18,.72)] backdrop-blur-xl">
+    <aside className="glass scroll-thin flex h-full min-h-0 flex-col overflow-y-auto rounded-[28px]">
       <Section
         title="环境参数"
         meta={
@@ -62,7 +62,7 @@ export default function LeftRail({ engine, refresh, tool, onTool, onDisturb }: P
           </span>
         }
       >
-        <div className="space-y-4">
+        <div className="space-y-3">
           <div>
             <div className="mb-1 flex items-center justify-between text-[12.5px] text-[var(--text-2)]">
               <span className="flex items-center gap-1.5">
@@ -74,10 +74,10 @@ export default function LeftRail({ engine, refresh, tool, onTool, onDisturb }: P
                   refresh();
                 }}
                 className={cx(
-                  'rounded-full border px-2 py-0.5 text-[11px]',
+                  'rounded-full px-2 py-1 text-[11px] font-medium transition-colors',
                   engine.lightOverride === null
-                    ? 'border-[var(--bud)]/45 text-[var(--bud)]'
-                    : 'border-[var(--line)] text-[var(--text-3)]',
+                    ? 'bg-[var(--tint)]/16 text-[var(--tint)]'
+                    : 'bg-white/10 text-[var(--text-2)]',
                 )}
               >
                 {engine.lightOverride === null ? '昼夜循环' : '固定'}
@@ -88,7 +88,7 @@ export default function LeftRail({ engine, refresh, tool, onTool, onDisturb }: P
               value={Math.round((engine.lightOverride ?? engine.light) * 100)}
               min={0}
               max={100}
-              color="#cbae7e"
+              color="#30d158"
               onChange={(v) => {
                 engine.lightOverride = v / 100;
                 refresh();
@@ -110,7 +110,7 @@ export default function LeftRail({ engine, refresh, tool, onTool, onDisturb }: P
               value={Math.round(engine.temperature * 100)}
               min={0}
               max={100}
-              color="#c4603f"
+              color="#30d158"
               onChange={(v) => {
                 engine.temperature = v / 100;
                 refresh();
@@ -130,7 +130,7 @@ export default function LeftRail({ engine, refresh, tool, onTool, onDisturb }: P
               value={Math.round(engine.nutrient * 100)}
               min={35}
               max={240}
-              color="#b4e05a"
+              color="#30d158"
               onChange={(v) => {
                 engine.nutrient = v / 100;
                 refresh();
@@ -153,18 +153,17 @@ export default function LeftRail({ engine, refresh, tool, onTool, onDisturb }: P
                 onClick={() => onTool(t.id)}
                 aria-pressed={active}
                 className={cx(
-                  'flex min-h-[64px] flex-col items-start gap-1.5 rounded-[12px] border px-2.5 py-2 text-left transition-colors',
+                  'flex min-h-[64px] flex-col items-start gap-1.5 rounded-[16px] px-3 py-2.5 text-left transition-all duration-200 active:scale-[0.97]',
                   active
-                    ? 'border-transparent bg-white/[0.07]'
-                    : 'border-[var(--line)] bg-white/[0.02] hover:border-[var(--line-strong)]',
+                    ? 'bg-[var(--tint)]/14 shadow-[inset_0_0_0_1px_rgba(48,209,88,.5)]'
+                    : 'bg-white/[0.055] hover:bg-white/[0.09]',
                 )}
-                style={active ? { boxShadow: `inset 0 0 0 1px ${t.tone}66` } : undefined}
               >
-                <span className="flex items-center gap-1.5 text-[13px]" style={{ color: active ? t.tone : undefined }}>
+                <span className={cx('flex items-center gap-1.5 text-[13px] font-medium', active ? 'text-[var(--tint)]' : 'text-[var(--text-1)]')}>
                   {t.icon}
                   {t.zh}
                 </span>
-                <span className="text-[11px] leading-snug text-[var(--text-3)]">{t.hint}</span>
+                <span className="line-clamp-2 text-[10.5px] leading-snug text-[var(--text-3)]">{t.hint}</span>
               </button>
             );
           })}
@@ -173,13 +172,13 @@ export default function LeftRail({ engine, refresh, tool, onTool, onDisturb }: P
         <div className="mt-3 flex items-center gap-2">
           <button
             onClick={() => onDisturb('plague')}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--line)] py-1.5 text-[11.5px] text-[var(--text-2)] hover:border-[var(--hunter)]/50 hover:text-[var(--hunter)]"
+            className="flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-full bg-white/[0.06] py-2 text-[11.5px] text-[var(--text-2)] transition-colors active:bg-white/[0.12] hover:text-[var(--hunter)]"
           >
             <IconPlague size={12} /> 瘟疫
           </button>
           <button
             onClick={() => onDisturb('alien')}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--line)] py-1.5 text-[11.5px] text-[var(--text-2)] hover:border-[var(--chemo)]/60 hover:text-[var(--chemo)]"
+            className="flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-full bg-white/[0.06] py-2 text-[11.5px] text-[var(--text-2)] transition-colors active:bg-white/[0.12] hover:text-[var(--chemo)]"
           >
             <IconAlien size={12} /> 外来种
           </button>
@@ -203,7 +202,7 @@ export default function LeftRail({ engine, refresh, tool, onTool, onDisturb }: P
                       className={cx(
                         'flex h-4 w-4 items-center justify-center rounded-full border text-[9px]',
                         done
-                          ? 'border-[var(--bud)] bg-[var(--bud)] text-[#0b0f0c]'
+                          ? 'border-[var(--tint)] bg-[var(--tint)] text-black'
                           : 'border-[var(--line-strong)] text-transparent',
                       )}
                     >
@@ -214,8 +213,8 @@ export default function LeftRail({ engine, refresh, tool, onTool, onDisturb }: P
                   <span className="num text-[11px] text-[var(--text-3)]">{g.label(v)}</span>
                 </div>
                 <div className="mt-1.5 pl-[22px]">
-                  <Progress value={pct} tone={done ? '#b4e05a' : '#3f93a3'} />
-                  {!done && <p className="mt-1 text-[11px] leading-snug text-[var(--text-3)]">{g.hint}</p>}
+                  <Progress value={pct} tone={done ? '#30d158' : '#40c8e0'} />
+                  {!done && <p className="mt-1 line-clamp-1 text-[10.5px] leading-snug text-[var(--text-3)]">{g.hint}</p>}
                 </div>
               </li>
             );

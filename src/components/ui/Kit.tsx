@@ -36,9 +36,9 @@ export function Section({
   className?: string;
 }) {
   return (
-    <section className={cx('px-4 py-4', className)}>
-      <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h2 className="text-[13px] font-semibold tracking-wide text-[var(--text-2)]">{title}</h2>
+    <section className={cx('px-4 pb-3.5 pt-3.5', className)}>
+      <div className="mb-2.5 flex items-baseline justify-between gap-2">
+        <h2 className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">{title}</h2>
         {action ?? (meta ? <span className="caption num">{meta}</span> : null)}
       </div>
       {children}
@@ -80,8 +80,8 @@ export function Chip({
       className={cx(
         'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] leading-none transition-colors',
         active
-          ? 'border-[var(--bud)]/60 bg-[var(--bud)]/12 text-[var(--bud)]'
-          : 'border-[var(--line)] bg-white/[0.03] text-[var(--text-2)]',
+          ? 'border-transparent bg-[var(--tint)] text-black'
+          : 'border-white/10 bg-white/[0.06] text-[var(--text-2)]',
         onClick && 'hover:border-[var(--line-strong)] hover:text-[var(--text-1)]',
         className,
       )}
@@ -106,7 +106,7 @@ export function Segmented<T extends string>({
   return (
     <div
       className={cx(
-        'inline-flex items-center gap-0.5 rounded-full border border-[var(--line)] bg-black/20 p-0.5',
+        'inline-flex items-center rounded-[11px] bg-[rgba(120,120,128,0.24)] p-[2px]',
         size === 'sm' ? 'text-[12px]' : 'text-[13px]',
       )}
       role="tablist"
@@ -118,11 +118,11 @@ export function Segmented<T extends string>({
           aria-selected={value === o.id}
           onClick={() => onChange(o.id)}
           className={cx(
-            'rounded-full transition-colors',
-            size === 'sm' ? 'px-2.5 py-1' : 'px-3.5 py-1.5',
+            'rounded-[9px] font-medium transition-all duration-200',
+            size === 'sm' ? 'px-2.5 py-[5px]' : 'px-3.5 py-[6px]',
             value === o.id
-              ? 'bg-white/10 text-[var(--text-1)]'
-              : 'text-[var(--text-3)] hover:text-[var(--text-2)]',
+              ? 'bg-[rgba(255,255,255,0.18)] text-[var(--text-1)] shadow-[0_1px_4px_rgba(0,0,0,.35),inset_0_.5px_0_rgba(255,255,255,.2)]'
+              : 'text-[var(--text-2)] hover:text-[var(--text-1)]',
           )}
         >
           {o.label}
@@ -211,28 +211,29 @@ export function Sheet({
       />
       <div
         className={cx(
-          'relative flex max-h-[88vh] w-full flex-col overflow-hidden border border-[var(--line-strong)] bg-[var(--surface-1)] shadow-[var(--lift-3)] anim-sheet',
-          'rounded-t-[22px] sm:rounded-[20px]',
-          wide ? 'sm:max-w-[860px]' : 'sm:max-w-[640px]',
+          'glass-strong relative flex max-h-[90vh] w-full flex-col overflow-hidden anim-sheet',
+          'rounded-t-[32px] sm:rounded-[28px]',
+          wide ? 'sm:max-w-[900px]' : 'sm:max-w-[660px]',
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[var(--line)] px-5 py-4">
+        <div className="mx-auto mt-2 h-[5px] w-9 rounded-full bg-white/25 sm:hidden" />
+        <div className="flex items-start justify-between gap-4 px-5 pb-3 pt-3 sm:pt-5">
           <div>
-            <h2 className="title">{title}</h2>
-            {subtitle && <p className="caption mt-1">{subtitle}</p>}
+            <h2 className="large-title">{title}</h2>
+            {subtitle && <p className="caption mt-1.5">{subtitle}</p>}
           </div>
           <button
             onClick={onClose}
-            className="tap -mr-2 -mt-1 rounded-full text-[var(--text-3)] hover:text-[var(--text-1)]"
+            className="ios-icon-btn -mr-1 -mt-1 shrink-0"
             aria-label="关闭"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
         </div>
-        <div className="scroll-thin flex-1 overflow-y-auto px-5 py-5">{children}</div>
-        {footer && <div className="border-t border-[var(--line)] px-5 py-3">{footer}</div>}
+        <div className="scroll-thin flex-1 overflow-y-auto px-5 pb-6 pt-1">{children}</div>
+        {footer && <div className="border-t border-white/10 px-5 py-3">{footer}</div>}
       </div>
     </div>
   );

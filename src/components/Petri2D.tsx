@@ -30,6 +30,23 @@ function tint(hex: string, amount: number): string {
   return `rgb(${mix(r)},${mix(g)},${mix(b)})`;
 }
 
+function parseRgb(color: string): [number, number, number] {
+  if (color.startsWith('#')) {
+    const n = parseInt(color.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  const m = color.match(/\d+(\.\d+)?/g);
+  return m ? [Number(m[0]), Number(m[1]), Number(m[2])] : [200, 220, 200];
+}
+
+/** 把颜色向白（amt>0）或向深绿（amt<0）推，做菌体的受光与背光 */
+function shade(color: string, amt: number): string {
+  const [r, g, b] = parseRgb(color);
+  const target = amt >= 0 ? 255 : 8;
+  const k = Math.min(1, Math.abs(amt));
+  return `rgb(${Math.round(r + (target - r) * k)},${Math.round(g + (target - g) * k)},${Math.round(b + (target - b) * k)})`;
+}
+
 const EFFECT_COLOR: Record<SimEffect['type'], string> = {
   feed: '#b4e05a',
   smite: '#c4603f',
@@ -57,6 +74,7 @@ export default function Petri2D({ engine, toolRef, selectedId, onSelect }: Props
     let w = 0;
     let h = 0;
     let dpr = 1;
+    let specks: { x: number; y: number; r: number; a: number }[] = [];
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -65,6 +83,17 @@ export default function Petri2D({ engine, toolRef, selectedId, onSelect }: Props
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const R = Math.min(w, h) * 0.455;
+      specks = Array.from({ length: 150 }, () => {
+        const a = Math.random() * Math.PI * 2;
+        const rr = Math.sqrt(Math.random()) * R;
+        return {
+          x: w / 2 + Math.cos(a) * rr,
+          y: h / 2 + Math.sin(a) * rr,
+          r: 0.4 + Math.random() * 1.4,
+          a: 0.02 + Math.random() * 0.05,
+        };
+      });
     };
     resize();
     const ro = new ResizeObserver(resize);
@@ -82,7 +111,7 @@ export default function Petri2D({ engine, toolRef, selectedId, onSelect }: Props
 
     const drawAgent = (a: Agent, t: number) => {
       const { x, y, k } = worldToScreen(a.x, a.y);
-      const r = Math.max(3.2, bodyRadius(a) * k * 11);
+      const r = Math.max(3.2, bodyRadius(a) * k * 13);
       const form = formOf(a);
       const angle = Math.atan2(a.vy, a.vx);
       const color = a.alien
@@ -92,17 +121,25 @@ export default function Petri2D({ engine, toolRef, selectedId, onSelect }: Props
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(angle);
-      ctx.fillStyle = color;
-      ctx.strokeStyle = 'rgba(233,246,230,.42)';
+      ctx.globalAlpha = a.dormant ? 0.55 : 0.94;
+      ctx.shadowColor = 'rgba(0,0,0,.5)';
+      ctx.shadowBlur = Math.min(14, r * 1.7);
+      ctx.shadowOffsetY = Math.max(1, r * 0.16);
+      ctx.strokeStyle = 'rgba(233,246,230,.38)';
       ctx.lineWidth = 0.8;
-      ctx.globalAlpha = a.dormant ? 0.55 : 0.92;
 
       if (form === 'rod' || form === 'predator') {
         const len = r * (form === 'predator' ? 2.1 : 2.6);
         const hh = r * (form === 'predator' ? 0.9 : 0.78);
+        const g = ctx.createRadialGradient(-len * 0.16, -hh * 0.55, 0, 0, 0, len * 0.72);
+        g.addColorStop(0, shade(color, 0.5));
+        g.addColorStop(0.5, color);
+        g.addColorStop(1, shade(color, 0.34));
+        ctx.fillStyle = g;
         ctx.beginPath();
         ctx.roundRect(-len / 2, -hh, len, hh * 2, hh);
         ctx.fill();
+        ctx.shadowColor = 'transparent';
         ctx.stroke();
         // 鞭毛
         ctx.strokeStyle = 'rgba(220,243,239,.5)';
@@ -116,7 +153,7 @@ export default function Petri2D({ engine, toolRef, selectedId, onSelect }: Props
           ctx.stroke();
         }
       } else if (form === 'spirillum') {
-        ctx.strokeStyle = color;
+        ctx.strokeStyle = shade(color, 0.1);
         ctx.lineWidth = Math.max(1.6, r * 0.5);
         ctx.lineCap = 'round';
         ctx.beginPath();
@@ -128,6 +165,11 @@ export default function Petri2D({ engine, toolRef, selectedId, onSelect }: Props
         }
         ctx.stroke();
       } else if (form === 'amoeba') {
+        const g = ctx.createRadialGradient(-r * 0.34, -r * 0.36, r * 0.08, 0, 0, r * 1.4);
+        g.addColorStop(0, shade(color, 0.42));
+        g.addColorStop(0.55, color);
+        g.addColorStop(1, shade(color, 0.3));
+        ctx.fillStyle = g;
         ctx.beginPath();
         for (let i = 0; i <= 40; i++) {
           const ang = (i / 40) * Math.PI * 2;
@@ -139,16 +181,28 @@ export default function Petri2D({ engine, toolRef, selectedId, onSelect }: Props
         }
         ctx.closePath();
         ctx.fill();
+        ctx.shadowColor = 'transparent';
         ctx.stroke();
-        ctx.fillStyle = 'rgba(11,15,12,.35)';
+        ctx.fillStyle = 'rgba(11,15,12,.3)';
         ctx.beginPath();
         ctx.arc(0, 0, r * 0.3, 0, Math.PI * 2);
         ctx.fill();
       } else {
+        const g = ctx.createRadialGradient(-r * 0.34, -r * 0.38, r * 0.06, 0, 0, r * 1.32);
+        g.addColorStop(0, shade(color, 0.5));
+        g.addColorStop(0.52, color);
+        g.addColorStop(1, shade(color, 0.3));
+        ctx.fillStyle = g;
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.fill();
+        ctx.shadowColor = 'transparent';
         ctx.stroke();
+        // 一点镜面高光，菌体才有「湿」的感觉
+        ctx.fillStyle = 'rgba(255,255,255,.3)';
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.32, -r * 0.38, r * 0.26, r * 0.17, -0.5, 0, Math.PI * 2);
+        ctx.fill();
         if (a.genome.organelles.includes('adhesion')) {
           // 球菌群体：贴几个小圆，读起来像葡萄串
           for (let i = 0; i < 4; i++) {
@@ -197,6 +251,50 @@ export default function Petri2D({ engine, toolRef, selectedId, onSelect }: Props
       ctx.strokeStyle = 'rgba(214,236,226,.1)';
       ctx.lineWidth = 8;
       ctx.stroke();
+
+      // 琼脂颗粒：固定位置，不闪
+      for (const sp of specks) {
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(210,236,220,${sp.a})`;
+        ctx.fill();
+      }
+
+      // 皿壁上的冷凝水：一圈小亮点
+      for (let i = 0; i < 26; i++) {
+        const a = (i / 26) * Math.PI * 2 + Math.sin(i * 7.3) * 0.12;
+        const rr = dishR * (0.94 + (i % 3) * 0.012);
+        const px = c.x + Math.cos(a) * rr;
+        const py = c.y + Math.sin(a) * rr;
+        const sr = 1.2 + (i % 4) * 0.8;
+        ctx.beginPath();
+        ctx.arc(px, py, sr, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(240,255,248,.22)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(px - sr * 0.3, py - sr * 0.3, sr * 0.34, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,.4)';
+        ctx.fill();
+      }
+
+      // 侧上方的一道柔光，模拟影棚灯
+      const sheen = ctx.createRadialGradient(c.x - dishR * 0.32, c.y - dishR * 0.42, 0, c.x - dishR * 0.32, c.y - dishR * 0.42, dishR * 0.9);
+      sheen.addColorStop(0, 'rgba(220,255,235,.12)');
+      sheen.addColorStop(0.45, 'rgba(190,240,215,.03)');
+      sheen.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sheen;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, dishR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 边缘压暗，视线回到中间
+      const vig = ctx.createRadialGradient(c.x, c.y, dishR * 0.55, c.x, c.y, dishR);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(0,0,0,.34)');
+      ctx.fillStyle = vig;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, dishR, 0, Math.PI * 2);
+      ctx.fill();
 
       // 昼夜
       const light = engine.light;

@@ -23,7 +23,7 @@ function Mark() {
       <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
         <circle cx="14" cy="14" r="12.4" stroke="rgba(232,246,228,.38)" strokeWidth="1.1" />
         <circle cx="14" cy="14" r="9.6" stroke="rgba(232,246,228,.16)" strokeWidth="0.9" />
-        <circle cx="14" cy="14" r="4.2" fill="#b4e05a" fillOpacity="0.85" />
+        <circle cx="14" cy="14" r="4.2" fill="#30d158" fillOpacity="0.95" />
         <circle cx="21.6" cy="9.2" r="1.7" fill="#3f93a3" />
         <circle cx="7.4" cy="18.4" r="1.4" fill="#c4603f" />
       </svg>
@@ -44,7 +44,7 @@ export default function TopBar({
   onHelp,
 }: Props) {
   return (
-    <header className="relative z-30 flex h-[58px] shrink-0 items-center gap-4 border-b border-[var(--line)] bg-[rgba(11,15,12,.72)] px-4 backdrop-blur-xl sm:px-5">
+    <header className="glass relative z-30 mx-3 mt-3 flex h-[54px] shrink-0 items-center gap-3 rounded-[20px] px-3">
       <button
         onClick={() => onView('bench')}
         className="flex items-center gap-2.5 text-left"
@@ -52,14 +52,14 @@ export default function TopBar({
       >
         <Mark />
         <span className="leading-none">
-          <span className="block text-[14px] font-semibold tracking-[-0.01em]">Petri Lab</span>
+          <span className="block text-[14px] font-semibold tracking-[-0.02em]">Petri Lab</span>
           <span className="mt-0.5 hidden text-[10.5px] tracking-[0.12em] text-[var(--text-3)] sm:block">
             演化实验台
           </span>
         </span>
       </button>
 
-      <div className="mx-1 hidden h-6 w-px bg-[var(--line)] sm:block" />
+      <span className="hidden h-5 w-px bg-white/12 sm:block" />
 
       <nav className="hidden md:block">
         <Segmented
@@ -75,30 +75,30 @@ export default function TopBar({
 
       <div className="flex-1" />
 
-      <div className="hidden items-center gap-5 lg:flex">
+      <div className="hidden items-center gap-4 lg:flex">
         <div className="text-right leading-tight">
-          <div className="overline">世代</div>
-          <div className="num text-[14px]">{tick.toLocaleString()}</div>
+          <div className="text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-3)]">世代</div>
+          <div className="num text-[13px] font-medium">{tick.toLocaleString()}</div>
         </div>
         <div className="text-right leading-tight">
-          <div className="overline">存活</div>
-          <div className="num text-[14px] text-[var(--bud)]">{alive}</div>
+          <div className="text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-3)]">存活</div>
+          <div className="num text-[13px] font-medium text-[var(--tint)]">{alive}</div>
         </div>
         <div className="text-right leading-tight">
-          <div className="overline">最高世代</div>
-          <div className="num text-[14px]">{maxGen}</div>
+          <div className="text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-3)]">最高世代</div>
+          <div className="num text-[13px] font-medium">{maxGen}</div>
         </div>
         <span
-          className="rounded-full border px-2.5 py-1 text-[11px]"
-          style={{ borderColor: `${era.color}55`, color: era.color, background: `${era.color}12` }}
+          className="rounded-full px-2.5 py-1 text-[11px] font-medium"
+          style={{ color: era.color, background: `${era.color}18` }}
         >
           {era.label}
         </span>
-        <span className="flex items-center gap-1.5 text-[12px] text-[var(--text-3)]">
+        <span className="flex items-center gap-1.5 rounded-full bg-white/[0.07] px-2.5 py-1 text-[11px] font-medium text-[var(--text-2)]">
           <span
-            className={`h-1.5 w-1.5 rounded-full ${running ? 'animate-pulse bg-[var(--bud)]' : 'bg-white/30'}`}
+            className={`h-1.5 w-1.5 rounded-full ${running ? 'animate-pulse bg-[var(--tint)]' : 'bg-white/30'}`}
           />
-          {running ? `×${speed}` : '暂停'}
+          {running ? `运行 ×${speed}` : '已暂停'}
         </span>
       </div>
 
@@ -121,7 +121,7 @@ export default function TopBar({
         </button>
         <button
           onClick={() => onView('codex')}
-          className="hidden items-center gap-1.5 rounded-full border border-[var(--line)] px-2.5 py-1 text-[11.5px] text-[var(--text-2)] lg:flex"
+          className="hidden items-center gap-1.5 rounded-full bg-white/[0.07] px-2.5 py-1 text-[11.5px] text-[var(--text-2)] lg:flex"
           title="图鉴完成度"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--bud)]" />

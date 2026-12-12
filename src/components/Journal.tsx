@@ -66,7 +66,7 @@ export default function Journal({ journal, engine, onChange, onBack, onOpenTrait
       <div className="mx-auto w-full max-w-[980px] px-4 pb-20 pt-6 sm:px-6">
         <button
           onClick={onBack}
-          className="mb-3 flex items-center gap-1 text-[12px] text-[var(--text-3)] hover:text-[var(--text-1)]"
+          className="mb-4 flex min-h-[36px] items-center gap-1 text-[13px] font-medium text-[var(--tint)] hover:opacity-80"
         >
           <IconChevron size={12} className="rotate-180" /> 回到实验台
         </button>
@@ -106,7 +106,7 @@ export default function Journal({ journal, engine, onChange, onBack, onOpenTrait
           {STEPS.map((st, i) => (
             <div
               key={st.n}
-              className="min-w-[152px] flex-1 rounded-[12px] border border-[var(--line)] bg-white/[0.02] px-3 py-2.5"
+              className="min-w-[152px] flex-1 rounded-[16px] border border-[var(--line)] bg-white/[0.05] px-3 py-2.5"
             >
               <div className="flex items-center gap-2">
                 <span className="num text-[10.5px] text-[var(--bud)]">{st.n}</span>
@@ -123,7 +123,7 @@ export default function Journal({ journal, engine, onChange, onBack, onOpenTrait
         <div className="mt-6 grid gap-4 lg:grid-cols-[1.35fr_1fr]">
           {/* 左：假设与结论 */}
           <div className="space-y-4">
-            <div className="rounded-[16px] border border-[var(--line)] bg-[var(--surface-1)] p-4">
+            <div className="rounded-[20px] border border-[var(--line)] bg-[var(--surface-1)] p-4">
               <label className="overline" htmlFor="hypothesis">
                 ① 假设
               </label>
@@ -134,12 +134,12 @@ export default function Journal({ journal, engine, onChange, onBack, onOpenTrait
                 placeholder="例：把光照从 80% 降到 40% 后，光合者的占比会先下降，猎手随后下降。"
                 rows={3}
                 maxLength={240}
-                className="mt-2 w-full resize-none rounded-[10px] border border-[var(--line)] bg-black/25 px-3 py-2.5 text-[14px] leading-relaxed text-[var(--text-1)] outline-none focus:border-[var(--line-strong)] placeholder:text-[var(--text-3)]"
+                className="mt-2 w-full resize-none rounded-[14px] border border-[var(--line)] bg-black/25 px-3 py-2.5 text-[14px] leading-relaxed text-[var(--text-1)] outline-none focus:border-[var(--line-strong)] placeholder:text-[var(--text-3)]"
               />
               <p className="caption mt-1.5">只改一个变量，结论才归因得清。</p>
             </div>
 
-            <div className="rounded-[16px] border border-[var(--line)] bg-[var(--surface-1)] p-4">
+            <div className="rounded-[20px] border border-[var(--line)] bg-[var(--surface-1)] p-4">
               <div className="overline">④ 证据</div>
               {journal.evidence.length === 0 ? (
                 <p className="mt-2 text-[12.5px] text-[var(--text-3)]">
@@ -162,7 +162,7 @@ export default function Journal({ journal, engine, onChange, onBack, onOpenTrait
               )}
             </div>
 
-            <div className="rounded-[16px] border border-[var(--line)] bg-[var(--surface-1)] p-4">
+            <div className="rounded-[20px] border border-[var(--line)] bg-[var(--surface-1)] p-4">
               <div className="overline">⑤ 结论</div>
               <div className="mt-2 flex flex-wrap gap-2">
                 {(['support', 'refute', 'retry'] as Conclusion[]).map((c) => (
@@ -186,7 +186,7 @@ export default function Journal({ journal, engine, onChange, onBack, onOpenTrait
                 placeholder="写清哪一条证据支持了这个结论，或者为什么还需要再试。"
                 rows={3}
                 maxLength={300}
-                className="mt-3 w-full resize-none rounded-[10px] border border-[var(--line)] bg-black/25 px-3 py-2.5 text-[13.5px] leading-relaxed text-[var(--text-1)] outline-none focus:border-[var(--line-strong)] placeholder:text-[var(--text-3)]"
+                className="mt-3 w-full resize-none rounded-[14px] border border-[var(--line)] bg-black/25 px-3 py-2.5 text-[13.5px] leading-relaxed text-[var(--text-1)] outline-none focus:border-[var(--line-strong)] placeholder:text-[var(--text-3)]"
               />
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
@@ -210,7 +210,7 @@ export default function Journal({ journal, engine, onChange, onBack, onOpenTrait
 
           {/* 右：变量快照与提问 */}
           <div className="space-y-4">
-            <div className="rounded-[16px] border border-[var(--line)] bg-[var(--surface-1)] p-4">
+            <div className="rounded-[20px] border border-[var(--line)] bg-[var(--surface-1)] p-4">
               <div className="flex items-center justify-between">
                 <span className="overline">② 变量快照</span>
                 {s && <span className="num text-[10.5px] text-[var(--text-3)]">第 {s.tick.toLocaleString()} 代</span>}
@@ -240,7 +240,7 @@ export default function Journal({ journal, engine, onChange, onBack, onOpenTrait
               )}
             </div>
 
-            <div className="rounded-[16px] border border-[var(--line)] bg-[var(--surface-1)] p-4">
+            <div className="rounded-[20px] border border-[var(--line)] bg-[var(--surface-1)] p-4">
               <div className="overline">可以接着问的问题</div>
               <ul className="mt-2 space-y-2.5">
                 {INQUIRY_PROMPTS.slice(0, 5).map((p) => (
@@ -251,7 +251,7 @@ export default function Journal({ journal, engine, onChange, onBack, onOpenTrait
               </ul>
             </div>
 
-            <div className="rounded-[16px] border border-[var(--line)] bg-[var(--surface-1)] p-4">
+            <div className="rounded-[20px] border border-[var(--line)] bg-[var(--surface-1)] p-4">
               <div className="flex items-center gap-2">
                 <IconScroll size={13} className="text-[var(--bud)]" />
                 <span className="text-[12.5px] font-medium">本次已解锁</span>
@@ -278,7 +278,7 @@ export default function Journal({ journal, engine, onChange, onBack, onOpenTrait
           </div>
         </div>
 
-        <Section title="报告里会写什么" className="mt-6 rounded-[16px] border border-[var(--line)] bg-white/[0.02]">
+        <Section title="报告里会写什么" className="mt-6 rounded-[20px] border border-[var(--line)] bg-white/[0.05]">
           <p className="body">
             导出的单文件 HTML 包含：假设原文、变量与种群快照、事件流证据、结论与说明、
             本次出现的细胞器及其代表生物 / 年代 / 教材考点。打开即可打印，也可以直接作为作业附件提交。

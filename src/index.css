@@ -15,55 +15,63 @@
    ══════════════════════════════════════════════════════════════ */
 
 :root {
-  /* ── 墨底与表面（实色内容层） ── */
-  --ink: #0b0f0c;
-  --surface-1: #101613;
-  --surface-2: #16201a;
-  --surface-3: #1d2921;
-  --line: rgba(233, 240, 230, 0.1);
-  --line-strong: rgba(233, 240, 230, 0.18);
+  /* ── iOS 18 深色底：纯黑起，靠材质分层，不靠渐变装高级 ── */
+  --ink: #000000;
+  --surface-1: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --surface-3: #3a3a3c;
+  --line: rgba(255, 255, 255, 0.11);
+  --line-strong: rgba(255, 255, 255, 0.2);
 
-  /* ── 文字三档：正文/次级/说明，对比度按 4.5:1 校核 ── */
-  --text-1: #eef3ea;
-  --text-2: rgba(238, 243, 234, 0.7);
-  --text-3: rgba(238, 243, 234, 0.48);
+  /* ── 文字：iOS label / secondaryLabel / tertiaryLabel ── */
+  --text-1: #f5f5f7;
+  --text-2: rgba(235, 235, 245, 0.66);
+  --text-3: rgba(235, 235, 245, 0.47);
 
-  /* ── 语义色（报告 05 章） ── */
-  --moss: #2f5d45; /* 苔绿 · 主色 */
-  --bud: #b4e05a; /* 嫩芽 · 强调 */
-  --chemo: #3f93a3; /* 化能青 */
-  --hunter: #c4603f; /* 猎手橙 */
-  --agar: #cbae7e; /* 琼脂砂 */
-  --ink-canvas: #0b0f0c;
+  /* ── 唯一强调色：iOS systemGreen；其余只做数据语义 ── */
+  --tint: #30d158;
+  --tint-press: #28b94c;
+  --bud: var(--tint);
+  --moss: #248a3d;
+  --chemo: #40c8e0;
+  --hunter: #ff453a;
+  --agar: #ff9f0a;
+  --ink-canvas: #000000;
 
-  /* 生态位色 */
+  /* 生态位色（数据可视化专用，不参与控件着色） */
   --c-photo: #8fc07a;
-  --c-chemo: #3f93a3;
+  --c-chemo: #40c8e0;
   --c-decomp: #cba57c;
-  --c-symb: #7fc4c9;
-  --c-hunter: #c4603f;
+  --c-symb: #64d2ff;
+  --c-hunter: #ff453a;
   --c-gather: #cbbf94;
 
-  /* ── 圆角刻度 ── */
-  --r-xs: 6px;
-  --r-sm: 10px;
-  --r-md: 14px;
-  --r-lg: 20px;
-  --r-xl: 28px;
+  /* ── 圆角：iOS 只有三档，容器越大越圆 ── */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 24px;
+  --r-xl: 30px;
+  --r-2xl: 34px;
   --r-pill: 999px;
 
-  /* ── 阴影：靠表面与发丝线，不发光 ── */
-  --lift-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --lift-2: 0 10px 30px -18px rgba(0, 0, 0, 0.9);
-  --lift-3: 0 28px 70px -30px rgba(0, 0, 0, 0.95);
-  --top-edge: inset 0 1px 0 rgba(240, 248, 236, 0.07);
+  /* ── Liquid Glass 材质 ── */
+  --glass-bg: rgba(30, 30, 32, 0.58);
+  --glass-bg-strong: rgba(22, 22, 24, 0.78);
+  --glass-edge: rgba(255, 255, 255, 0.16);
+  --glass-highlight: inset 0 0.5px 0 rgba(255, 255, 255, 0.24);
+  --lift-1: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --lift-2: 0 18px 44px -20px rgba(0, 0, 0, 0.9);
+  --lift-3: 0 30px 80px -26px rgba(0, 0, 0, 0.95);
+  --top-edge: inset 0 0.5px 0 rgba(255, 255, 255, 0.2);
 
-  /* ── 动效：两条曲线，强调用轻微过冲，常态无过冲 ── */
-  --ease-emphasis: cubic-bezier(0.34, 1.56, 0.64, 1); /* 260ms */
-  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1); /* 400ms */
-  --dur-fast: 160ms;
-  --dur-base: 260ms;
-  --dur-view: 400ms;
+  /* ── 动效：iOS spring，按下 0.35s 收口 ── */
+  --spring: cubic-bezier(0.34, 1.26, 0.42, 1);
+  --ease-emphasis: var(--spring);
+  --ease-standard: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-fast: 180ms;
+  --dur-base: 320ms;
+  --dur-view: 420ms;
 }
 
 * {
@@ -78,12 +86,12 @@ body,
 
 body {
   margin: 0;
-  background: var(--ink);
+  background: #000;
   color: var(--text-1);
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'PingFang SC',
     'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1.55;
   letter-spacing: -0.006em;
   overflow: hidden;
   overscroll-behavior: none;
@@ -103,9 +111,9 @@ button {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(90% 70% at 50% 120%, rgba(180, 224, 90, 0.07), transparent 62%),
-    radial-gradient(80% 60% at 50% -20%, rgba(63, 147, 163, 0.06), transparent 60%),
-    linear-gradient(180deg, #080b09 0%, #0b0f0c 44%, #0e1410 100%);
+    radial-gradient(70% 55% at 52% 58%, rgba(48, 209, 88, 0.055), transparent 68%),
+    radial-gradient(50% 40% at 82% 8%, rgba(10, 132, 255, 0.05), transparent 70%),
+    linear-gradient(180deg, #000 0%, #050506 52%, #0a0b0a 100%);
 }
 
 .bench-bg::after {
@@ -113,9 +121,9 @@ button {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(238, 243, 234, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(238, 243, 234, 0.03) 1px, transparent 1px);
-  background-size: 56px 56px;
+    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+  background-size: 64px 64px;
   mask-image: radial-gradient(120% 90% at 50% 40%, #000 30%, transparent 80%);
 }
 
@@ -123,28 +131,41 @@ button {
   /* ── 控制层材质：玻璃只出现在这里 ── */
   .glass {
     position: relative;
-    background: rgba(17, 24, 19, 0.74);
-    border: 1px solid var(--line);
-    box-shadow: var(--lift-2), var(--top-edge);
-    -webkit-backdrop-filter: blur(20px) saturate(1.1);
-    backdrop-filter: blur(20px) saturate(1.1);
+    background: linear-gradient(180deg, rgba(46, 46, 50, 0.6) 0%, rgba(24, 24, 26, 0.56) 100%);
+    border: 0.5px solid var(--glass-edge);
+    box-shadow: var(--lift-2), var(--glass-highlight), inset 0 -0.5px 0 rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: blur(36px) saturate(180%);
+    backdrop-filter: blur(36px) saturate(180%);
+  }
+
+  .glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 90% at 16% 0%, rgba(255, 255, 255, 0.11), transparent 46%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 24%);
   }
 
   .glass-strong {
-    background: rgba(14, 20, 16, 0.9);
-    border-color: var(--line-strong);
-    box-shadow: var(--lift-3), var(--top-edge);
+    background: linear-gradient(180deg, rgba(44, 44, 48, 0.86) 0%, rgba(20, 20, 22, 0.84) 100%);
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: var(--lift-3), var(--glass-highlight), inset 0 -0.5px 0 rgba(0, 0, 0, 0.55);
   }
 
-  /* ── 内容层：实色，不用玻璃 ── */
+  /* ── 内容层：iOS inset grouped，半透明但不是玻璃 ── */
   .surface {
-    background: var(--surface-1);
-    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.055);
+    border: 0.5px solid rgba(255, 255, 255, 0.09);
+    border-radius: var(--r-lg);
   }
 
   .surface-2 {
-    background: var(--surface-2);
-    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.085);
+    border: 0.5px solid rgba(255, 255, 255, 0.11);
+    border-radius: var(--r-md);
   }
 
   .hairline {
@@ -161,19 +182,110 @@ button {
     justify-content: center;
   }
 
+  /* ── iOS 18 分组盒：一组东西一个盒子，盒内用发丝线分隔 ── */
+  .inset-group {
+    background: rgba(255, 255, 255, 0.055);
+    border: 0.5px solid rgba(255, 255, 255, 0.09);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+  }
+
+  .inset-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+  }
+
+  .inset-row + .inset-row {
+    border-top: 0.5px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* ── 两个按钮：唯一实色是主操作，其余是玻璃 ── */
+  .ios-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: var(--r-pill);
+    background: rgba(255, 255, 255, 0.1);
+    border: 0.5px solid rgba(255, 255, 255, 0.14);
+    color: var(--text-1);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    transition:
+      transform var(--dur-fast) var(--spring),
+      background var(--dur-fast) ease;
+  }
+
+  .ios-btn:active {
+    transform: scale(0.965);
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .ios-btn-primary {
+    background: var(--tint);
+    border-color: transparent;
+    color: #04130a;
+    font-weight: 600;
+    box-shadow: 0 8px 24px -10px rgba(48, 209, 88, 0.55);
+  }
+
+  .ios-btn-primary:active {
+    background: var(--tint-press);
+  }
+
+  .ios-icon-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.08);
+    border: 0.5px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-2);
+    transition:
+      transform var(--dur-fast) var(--spring),
+      background var(--dur-fast) ease;
+  }
+
+  .ios-icon-btn:active {
+    transform: scale(0.92);
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  /* ── 大标题：iOS Large Title ── */
+  .large-title {
+    font-size: 34px;
+    line-height: 1.12;
+    letter-spacing: -0.032em;
+    font-weight: 700;
+  }
+
+  .ios-tabbar {
+    background: rgba(18, 18, 20, 0.72);
+    border-top: 0.5px solid rgba(255, 255, 255, 0.12);
+    -webkit-backdrop-filter: blur(32px) saturate(180%);
+    backdrop-filter: blur(32px) saturate(180%);
+  }
+
   /* ── 文本角色 ── */
   .display {
-    font-size: clamp(34px, 5.4vw, 62px);
-    line-height: 1.04;
-    letter-spacing: -0.04em;
-    font-weight: 600;
+    font-size: clamp(38px, 5.6vw, 68px);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    font-weight: 700;
   }
 
   .title {
-    font-size: 20px;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
-    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    font-weight: 700;
   }
 
   .subtitle {
@@ -236,13 +348,13 @@ button {
     -webkit-appearance: none;
     appearance: none;
     width: 100%;
-    height: 24px;
+    height: 30px;
     background: transparent;
     cursor: pointer;
   }
 
   .slider::-webkit-slider-runnable-track {
-    height: 4px;
+    height: 5px;
     border-radius: 999px;
     background: linear-gradient(
       90deg,
@@ -254,34 +366,38 @@ button {
   }
 
   .slider::-moz-range-track {
-    height: 4px;
+    height: 5px;
     border-radius: 999px;
     background: rgba(238, 243, 234, 0.14);
   }
 
   .slider::-moz-range-progress {
-    height: 4px;
+    height: 5px;
     border-radius: 999px;
     background: var(--track-c, var(--bud));
   }
 
   .slider::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 16px;
-    height: 16px;
-    margin-top: -6px;
+    width: 26px;
+    height: 26px;
+    margin-top: -10.5px;
     border-radius: 999px;
-    background: #f4f8ef;
-    border: 1px solid rgba(0, 0, 0, 0.35);
-    box-shadow: var(--lift-1);
+    background: #ffffff;
+    border: 0;
+    box-shadow:
+      0 3px 8px rgba(0, 0, 0, 0.55),
+      0 1px 1px rgba(0, 0, 0, 0.3),
+      inset 0 -1px 1px rgba(0, 0, 0, 0.08);
   }
 
   .slider::-moz-range-thumb {
-    width: 16px;
-    height: 16px;
+    width: 26px;
+    height: 26px;
+    border: 0;
     border-radius: 999px;
-    background: #f4f8ef;
-    border: 1px solid rgba(0, 0, 0, 0.35);
+    background: #ffffff;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
   }
 }
 
@@ -404,5 +520,23 @@ button {
   }
   .no-print {
     display: none !important;
+  }
+}
+
+/* 移动端：玻璃模糊降一档，把 GPU 留给培养皿 */
+@media (max-width: 1023px) {
+  .glass,
+  .glass-strong {
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: rgba(24, 24, 26, 0.92);
+  }
+  .glass-strong {
+    background: rgba(18, 18, 20, 0.96);
   }
 }

@@ -29,7 +29,28 @@ npm run preview    # 预览生产构建
 | --- | --- |
 | `?render=2d` | 强制 2D 简化画面 |
 | `?q=high` / `?q=low` | 3D 画质锁定（默认按帧率自动升降档） |
-| 设备无 WebGL | 自动切 Canvas 2D，并在皿顶说明「简化画面」，功能不减 |
+| 设备无 WebGL2 | 自动切 Canvas 2D，并在皿顶说明「简化画面」，功能不减 |
+
+### 画面：微距影棚，而不是「网页里的球」
+
+3D 场景按实拍思路搭建，而不是给球体加高光：
+
+- **影棚环境**：程序化生成 6 块柔光板（暖主光、顶光、冷侧光、背后轮廓灯、底部反弹光），经 PMREM 预过滤后给玻璃、菌膜和水珠提供真实反射；
+- **材质**：培养皿用 `MeshPhysicalMaterial` 的 transmission / thickness / IOR，皿壁有冷凝水珠；菌体带 transmission、clearcoat、iridescence 与 sheen，像湿润的细胞膜；
+- **琼脂**：多尺度噪声高度图 + clearcoat + 弯月面水线，掠射光下能看到细碎反光；
+- **落地**：深色石材台面 + 2048 阴影 + 假接触阴影，培养皿不会「浮」在黑底上；
+- **胶片**：EffectComposer → Bloom → OutputPass → 暗角/色散/颗粒，全部克制；帧率不够时自动降档并关闭水珠与尘埃。
+
+### 界面：iOS 18 的摆放习惯
+
+按「Inset Grouped + Liquid Glass + 单一 Tint」落地，不靠圆角堆苹果感：
+
+- 控制层（顶栏、左右栏、时间轴、记录条）用 Liquid Glass：36px 模糊、180% 饱和、0.5px 高光边；
+- 内容层用 inset grouped 半透明盒子，盒内发丝线分隔；
+- 只有 `systemGreen` 一个强调色；滑杆全部是 26px 白色拇指 + 绿色进程；
+- 圆角三档：10 / 24 / 34，浮层 28；
+- 顶栏分段控件、移动端三 tab、弹出 sheet 都按 iOS 的尺寸与 spring 曲线；
+- 所有可点区域 ≥44px，尊重 `prefers-reduced-motion`。
 
 ---
 

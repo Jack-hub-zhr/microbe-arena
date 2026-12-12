@@ -1,7 +1,7 @@
 {
   "name": "microbe-arena",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
   "description": "Petri Lab — 演化实验台：培养皿里的单细胞演化沙盒",
   "scripts": {

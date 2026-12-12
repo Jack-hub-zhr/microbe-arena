@@ -44,7 +44,7 @@ export default function Codex({ codex, onOpenTrait, onBack }: Props) {
           <div>
             <button
               onClick={onBack}
-              className="mb-3 flex items-center gap-1 text-[12px] text-[var(--text-3)] hover:text-[var(--text-1)]"
+              className="mb-4 flex min-h-[36px] items-center gap-1 text-[13px] font-medium text-[var(--tint)] hover:opacity-80"
             >
               <IconChevron size={12} className="rotate-180" /> 回到实验台
             </button>
@@ -55,7 +55,7 @@ export default function Codex({ codex, onOpenTrait, onBack }: Props) {
               收集不是奖励，是观察的索引。每解锁一项性状或形态，这里就多一张能讲清楚的卡片。
             </p>
           </div>
-          <div className="flex items-center gap-3 rounded-[16px] border border-[var(--line)] bg-white/[0.02] px-4 py-3">
+          <div className="flex items-center gap-3 rounded-[20px] border border-[var(--line)] bg-white/[0.05] px-4 py-3">
             <div className="relative">
               <Donut size={64} thickness={6} data={[{ color: '#b4e05a', value: rate }, { color: 'rgba(238,243,234,.06)', value: 1 - rate }]} total={1} />
               <span className="absolute inset-0 flex items-center justify-center num text-[13px]">
@@ -85,9 +85,9 @@ export default function Codex({ codex, onOpenTrait, onBack }: Props) {
               key={t.id}
               onClick={() => setTab(t.id)}
               className={cx(
-                'flex shrink-0 items-baseline gap-2 rounded-full px-3.5 py-2 text-[13px] transition-colors',
+                'flex shrink-0 items-baseline gap-2 rounded-[12px] px-3.5 py-2 text-[13px] font-medium transition-all duration-200',
                 tab === t.id
-                  ? 'bg-white/10 text-[var(--text-1)]'
+                  ? 'bg-white/[0.18] text-[var(--text-1)] shadow-[0_1px_4px_rgba(0,0,0,.35)]'
                   : 'text-[var(--text-3)] hover:text-[var(--text-2)]',
               )}
             >
@@ -113,7 +113,7 @@ export default function Codex({ codex, onOpenTrait, onBack }: Props) {
                       key={id}
                       onClick={() => setFormDetail(id)}
                       className={cx(
-                        'group overflow-hidden rounded-[16px] border bg-[var(--surface-1)] text-left transition-colors',
+                        'group overflow-hidden rounded-[20px] border bg-[var(--surface-1)] text-left transition-colors',
                         got ? 'border-[var(--line)] hover:border-[var(--line-strong)]' : 'border-[var(--line)] opacity-70',
                       )}
                     >
@@ -154,10 +154,10 @@ export default function Codex({ codex, onOpenTrait, onBack }: Props) {
                       onClick={() => got && onOpenTrait(c.id)}
                       disabled={!got}
                       className={cx(
-                        'rounded-[14px] border p-3.5 text-left transition-colors',
+                        'rounded-[18px] border p-3.5 text-left transition-colors',
                         got
                           ? 'border-[var(--line)] bg-[var(--surface-1)] hover:border-[var(--line-strong)]'
-                          : 'cursor-default border-[var(--line)] bg-white/[0.015] opacity-55',
+                          : 'cursor-default border-[var(--line)] bg-white/[0.04] opacity-55',
                       )}
                     >
                       <div className="flex items-center gap-2">
@@ -191,8 +191,8 @@ export default function Codex({ codex, onOpenTrait, onBack }: Props) {
                     <div
                       key={r.id}
                       className={cx(
-                        'rounded-[16px] border p-4',
-                        got ? 'border-[var(--line-strong)] bg-[var(--surface-1)]' : 'border-[var(--line)] bg-white/[0.015]',
+                        'rounded-[20px] border p-4',
+                        got ? 'border-[var(--line-strong)] bg-[var(--surface-1)]' : 'border-[var(--line)] bg-white/[0.04]',
                       )}
                     >
                       <div className="flex items-center justify-between">
@@ -215,7 +215,7 @@ export default function Codex({ codex, onOpenTrait, onBack }: Props) {
                 })}
               </div>
 
-              <div className="rounded-[16px] border border-[var(--line)] bg-[var(--surface-1)] p-4">
+              <div className="rounded-[20px] border border-[var(--line)] bg-[var(--surface-1)] p-4">
                 <div className="mb-3 flex items-baseline justify-between">
                   <h3 className="text-[14px] font-medium">性状时间轴</h3>
                   <span className="caption">按起源年代排序 · 单位：百万年前</span>
@@ -247,7 +247,7 @@ export default function Codex({ codex, onOpenTrait, onBack }: Props) {
                 </div>
               </div>
 
-              <div className="rounded-[16px] border border-[var(--line)] bg-[var(--surface-1)] p-4">
+              <div className="rounded-[20px] border border-[var(--line)] bg-[var(--surface-1)] p-4">
                 <h3 className="mb-2 text-[14px] font-medium">谱系结构：六次分叉</h3>
                 <p className="mb-3 text-[12.5px] leading-relaxed text-[var(--text-2)]">
                   细菌与古菌分化 → 一次内共生得到线粒体 → 叶绿体再次内共生 → 黏连与群体感应 → 多细胞化 →
@@ -306,23 +306,23 @@ export default function Codex({ codex, onOpenTrait, onBack }: Props) {
       >
         {detail && (
           <div className="space-y-4">
-            <div className="overflow-hidden rounded-[14px] border border-[var(--line)] bg-black/20">
+            <div className="overflow-hidden rounded-[18px] border border-[var(--line)] bg-black/20">
               <MorphoArt id={detail.id} className="h-[240px] w-full" />
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-[12px] border border-[var(--line)] p-3.5">
+              <div className="rounded-[16px] border border-[var(--line)] p-3.5">
                 <div className="overline">关键结构</div>
                 <p className="mt-1 text-[13px] leading-relaxed text-[var(--text-2)]">{detail.structure}</p>
               </div>
-              <div className="rounded-[12px] border border-[var(--line)] p-3.5">
+              <div className="rounded-[16px] border border-[var(--line)] p-3.5">
                 <div className="overline">尺度</div>
                 <p className="mt-1 text-[13px] leading-relaxed text-[var(--text-2)]">{detail.size}</p>
               </div>
-              <div className="rounded-[12px] border border-[var(--line)] p-3.5">
+              <div className="rounded-[16px] border border-[var(--line)] p-3.5">
                 <div className="overline">生成规则</div>
                 <p className="mt-1 text-[13px] leading-relaxed text-[var(--text-2)]">{detail.rule}</p>
               </div>
-              <div className="rounded-[12px] border border-[var(--line)] p-3.5">
+              <div className="rounded-[16px] border border-[var(--line)] p-3.5">
                 <div className="overline">教材考点</div>
                 <p className="mt-1 text-[13px] leading-relaxed text-[var(--text-2)]">{detail.syllabus}</p>
               </div>
