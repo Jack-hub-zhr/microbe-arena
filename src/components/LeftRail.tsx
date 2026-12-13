@@ -83,7 +83,7 @@ export default function LeftRail({ engine, refresh, tool, onTool, onDisturb, onC
                   refresh();
                 }}
                 className={cx(
-                  'rounded-full px-2 py-1 text-[11px] font-medium transition-colors',
+                  'rounded-[9px] px-2 py-1 text-[11.5px] font-medium transition-colors',
                   engine.lightOverride === null
                     ? 'bg-[var(--tint)]/16 text-[var(--tint)]'
                     : 'bg-white/10 text-[var(--text-2)]',
@@ -181,13 +181,13 @@ export default function LeftRail({ engine, refresh, tool, onTool, onDisturb, onC
         <div className="mt-3 flex items-center gap-2">
           <button
             onClick={() => onDisturb('plague')}
-            className="flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-full bg-white/[0.06] py-2 text-[11.5px] text-[var(--text-2)] transition-colors active:bg-white/[0.12] hover:text-[var(--text-1)]"
+            className="flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-[12px] bg-white/[0.06] py-2 text-[11.5px] text-[var(--text-2)] transition-colors active:bg-white/[0.12] hover:text-[var(--text-1)]"
           >
             <IconPlague size={12} /> 瘟疫
           </button>
           <button
             onClick={() => onDisturb('alien')}
-            className="flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-full bg-white/[0.06] py-2 text-[11.5px] text-[var(--text-2)] transition-colors active:bg-white/[0.12] hover:text-[var(--text-1)]"
+            className="flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-[12px] bg-white/[0.06] py-2 text-[11.5px] text-[var(--text-2)] transition-colors active:bg-white/[0.12] hover:text-[var(--text-1)]"
           >
             <IconAlien size={12} /> 外来种
           </button>

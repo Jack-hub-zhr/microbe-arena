@@ -31,7 +31,7 @@ export default function Transport({
   const [more, setMore] = useState(false);
 
   return (
-    <div className="glass-strong pointer-events-auto relative flex items-center gap-1 rounded-full p-1 shadow-[var(--lift-3)]">
+    <div className="glass-strong pointer-events-auto relative flex items-center gap-1 rounded-[20px] p-1 shadow-[var(--lift-3)]">
       <button
         onClick={onToggle}
         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--tint)] text-black transition-transform duration-200 active:scale-95"
@@ -40,13 +40,13 @@ export default function Transport({
         {running ? <IconPause size={16} /> : <IconPlay size={16} />}
       </button>
 
-      <div className="flex items-center rounded-full bg-white/[0.07] p-[3px]">
+      <div className="flex items-center rounded-[14px] bg-white/[0.07] p-[3px]">
         {SPEEDS.map((s) => (
           <button
             key={s}
             onClick={() => onSpeed(s)}
             className={cx(
-              'num rounded-full px-2 py-[6px] text-[11.5px] font-medium transition-all duration-200 sm:px-2.5',
+              'num rounded-[11px] px-2 py-[6px] text-[11.5px] font-medium transition-all duration-200 sm:px-2.5',
               s === 1 || s === 100 ? 'hidden sm:block' : '',
               speed === s
                 ? 'bg-white/[0.18] text-[var(--text-1)]'
@@ -61,7 +61,7 @@ export default function Transport({
 
       <button
         onClick={() => setMore((v) => !v)}
-        className="flex h-11 w-9 items-center justify-center rounded-full text-[15px] tracking-[0.08em] text-[var(--text-3)] transition-colors hover:bg-white/[0.08] hover:text-[var(--text-1)]"
+        className="flex h-11 w-9 items-center justify-center rounded-[14px] text-[15px] tracking-[0.08em] text-[var(--text-3)] transition-colors hover:bg-white/[0.08] hover:text-[var(--text-1)]"
         aria-label="更多操作"
         aria-expanded={more}
       >
