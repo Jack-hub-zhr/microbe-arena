@@ -1,0 +1,22 @@
+{
+ "staph": {
+  "chamfer_px400": 0.78,
+  "score": 99.4
+ },
+ "ecoli": {
+  "chamfer_px400": 6.51,
+  "score": 95.1
+ },
+ "spirillum": {
+  "chamfer_px400": 6.52,
+  "score": 95.1
+ },
+ "amoeba": {
+  "chamfer_px400": 0.65,
+  "score": 99.5
+ },
+ "volvox": {
+  "chamfer_px400": 0.02,
+  "score": 100.0
+ }
+}
