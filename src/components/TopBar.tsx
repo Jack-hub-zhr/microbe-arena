@@ -112,7 +112,7 @@ export default function TopBar({
       <div className="flex items-center gap-1.5">
         <a
           href="./model-lab/lab.html"
-          className="hidden px-2 text-[11.5px] text-[var(--text-3)] transition-colors hover:text-[var(--text-1)] lg:inline"
+          className="ml-3 hidden px-2 text-[11.5px] text-[var(--text-3)] transition-colors hover:text-[var(--text-1)] lg:inline"
         >
           显微模型台 ↗
         </a>
