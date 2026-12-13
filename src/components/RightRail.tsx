@@ -2,7 +2,7 @@
 import { MorphoArt } from '../content/morphology';
 import { formOf } from '../content/morphology';
 import { morphoModel, traitCard } from '../content/knowledge';
-import { IconChevron, IconInfo } from './Icons';
+import { IconChevron, IconClose, IconInfo } from './Icons';
 import { Donut, Progress, Section, STRATEGY_COLOR, STRATEGY_LABEL, cx } from './ui/Kit';
 import type { Simulation } from '../engine/Simulation';
 import type { Agent, Strategy } from '../engine/types';
@@ -13,6 +13,7 @@ interface Props {
   onOpenTrait: (id: Agent['genome']['organelles'][number]) => void;
   onClearSelection: () => void;
   onOpenJournal: () => void;
+  onClose?: () => void;
 }
 
 const EVENT_TONE: Record<string, string> = {
@@ -28,7 +29,7 @@ const EVENT_TONE: Record<string, string> = {
   apex: '#c4603f',
 };
 
-export default function RightRail({ engine, selected, onOpenTrait, onClearSelection, onOpenJournal }: Props) {
+export default function RightRail({ engine, selected, onOpenTrait, onClearSelection, onOpenJournal, onClose }: Props) {
   const counts = engine.compositionCounts();
   const comp = engine.composition();
   const order: Strategy[] = ['photosynthesizer', 'chemotroph', 'decomposer', 'symbiote', 'hunter', 'gatherer'];
@@ -47,7 +48,15 @@ export default function RightRail({ engine, selected, onOpenTrait, onClearSelect
   }
 
   return (
-    <aside className="glass scroll-thin flex h-full min-h-0 flex-col overflow-y-auto rounded-[28px]">
+    <aside className="glass scroll-thin flex h-full min-h-0 flex-col overflow-y-auto rounded-[24px]">
+      {onClose && (
+        <div className="flex items-center justify-between px-4 pb-0.5 pt-3">
+          <span className="text-[11.5px] uppercase tracking-[0.12em] text-[var(--text-3)]">档案与事件</span>
+          <button onClick={onClose} className="tap -mr-2 text-[var(--text-3)] hover:text-[var(--text-1)]" aria-label="收起面板">
+            <IconClose size={16} />
+          </button>
+        </div>
+      )}
       <Section title="种群构成" meta={`${total} 个体`}>
         <div className="flex items-center gap-4">
           <div className="relative">
@@ -142,7 +151,7 @@ export default function RightRail({ engine, selected, onOpenTrait, onClearSelect
                     <span>能量</span>
                     <span className="num">{selected.energy.toFixed(0)}</span>
                   </div>
-                  <Progress value={selected.energy / 100} tone="#30d158" />
+                  <Progress value={selected.energy / 100} tone="var(--tint)" />
                 </div>
               </div>
             </div>

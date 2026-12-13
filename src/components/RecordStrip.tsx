@@ -1,6 +1,5 @@
-/** 底部实验记录条：假设 → 证据 → 结论，随时可导出 */
-import { IconCheck, IconForward } from './Icons';
-import { cx } from './ui/Kit';
+/** 底部实验记录：一条假设 + 两个动作，不再是一排控件 */
+import { IconCheck, IconChevron, IconForward } from './Icons';
 import type { Conclusion, JournalState } from '../engine/observe';
 
 interface Props {
@@ -12,20 +11,21 @@ interface Props {
   onOpen: () => void;
 }
 
-const CONCLUSIONS: { id: Conclusion; label: string }[] = [
-  { id: 'support', label: '支持假设' },
-  { id: 'refute', label: '推翻假设' },
-  { id: 'retry', label: '需要再试' },
-];
-
-export default function RecordStrip({ journal, onHypothesis, onConclusion, onCapture, onExport, onOpen }: Props) {
+export default function RecordStrip({
+  journal,
+  onHypothesis,
+  onConclusion: _onConclusion,
+  onCapture,
+  onExport,
+  onOpen,
+}: Props) {
   return (
-    <div className="glass relative z-20 mx-3 mb-3 shrink-0 rounded-[22px] px-3 py-2">
+    <div className="relative z-20 shrink-0 border-t border-white/[0.06] bg-black/35 px-4 py-2 backdrop-blur-xl">
       <div className="flex items-center gap-3">
         <span className="hidden shrink-0 text-[11.5px] text-[var(--text-3)] sm:inline">实验记录</span>
 
-        <div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full bg-black/30 px-3.5 shadow-[inset_0_0_0_.5px_rgba(255,255,255,.1)]">
-          <span className="shrink-0 text-[10.5px] text-[var(--text-3)]">假设</span>
+        <label className="flex h-10 min-w-0 flex-1 items-center gap-2 border-b border-white/[0.12]">
+          <span className="shrink-0 text-[11.5px] text-[var(--text-3)]">假设</span>
           <input
             value={journal.hypothesis}
             onChange={(e) => onHypothesis(e.target.value)}
@@ -33,43 +33,28 @@ export default function RecordStrip({ journal, onHypothesis, onConclusion, onCap
             className="h-full w-full min-w-0 bg-transparent text-[12.5px] text-[var(--text-1)] outline-none placeholder:text-[var(--text-3)]"
             maxLength={90}
           />
-        </div>
+        </label>
 
-        <div className="hidden shrink-0 items-center rounded-full bg-white/[0.07] p-[3px] md:flex">
-          {CONCLUSIONS.map((c) => (
-            <button
-              key={c.id}
-              onClick={() => onConclusion(c.id)}
-              className={cx(
-                'rounded-full px-2.5 py-[5px] text-[11.5px] font-medium transition-all duration-200',
-                journal.conclusion === c.id
-                  ? 'bg-white/[0.2] text-[var(--text-1)] shadow-[0_1px_4px_rgba(0,0,0,.35)]'
-                  : 'text-[var(--text-3)] hover:text-[var(--text-2)]',
-              )}
-            >
-              {c.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1">
           <button
             onClick={onCapture}
-            className="hidden min-h-[34px] items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1.5 text-[11.5px] text-[var(--text-2)] transition-colors hover:bg-white/[0.12] sm:flex"
+            className="flex min-h-[44px] items-center gap-1.5 px-2 text-[11.5px] text-[var(--text-3)] transition-colors hover:text-[var(--text-1)]"
+            title="记录此刻"
           >
-            <IconCheck size={12} /> 记录快照
+            <IconCheck size={13} />
+            <span className="hidden sm:inline">记录</span>
           </button>
           <button
             onClick={onExport}
-            className="flex min-h-[34px] items-center gap-1.5 rounded-full bg-[var(--tint)] px-3.5 py-1.5 text-[11.5px] font-semibold text-black shadow-[0_6px_18px_-8px_rgba(48,209,88,.8)] transition-transform active:scale-95"
+            className="flex min-h-[44px] items-center gap-1.5 px-2 text-[11.5px] font-medium text-[var(--text-1)] transition-opacity hover:opacity-70"
           >
-            导出报告 <IconForward size={12} />
+            导出 <IconForward size={12} />
           </button>
           <button
             onClick={onOpen}
-            className="hidden rounded-full px-2 py-1.5 text-[11.5px] text-[var(--text-3)] hover:text-[var(--text-1)] sm:block"
+            className="flex min-h-[44px] items-center gap-1 px-2 text-[11.5px] text-[var(--text-3)] transition-colors hover:text-[var(--text-1)]"
           >
-            展开
+            展开 <IconChevron size={11} />
           </button>
         </div>
       </div>

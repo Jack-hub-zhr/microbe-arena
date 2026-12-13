@@ -32,6 +32,8 @@ interface Props {
   selectedId: number | null;
   onSelect: (id: number | null) => void;
   onError?: () => void;
+  /** 开场页：皿略缩小并推到画面右侧 */
+  hero?: boolean;
 }
 
 const DISH_R = 9.6;
@@ -120,7 +122,7 @@ const EFFECT_STYLE: Record<SimEffect['type'], { color: number; scale: number; li
   earth: { color: 0xd8c68a, scale: 15, life: 2.2 },
 };
 
-export default function PetriScene({ engine, toolRef, selectedId, onSelect, onError }: Props) {
+export default function PetriScene({ engine, toolRef, selectedId, onSelect, onError, hero = false }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
   const selectedRef = useRef(selectedId);
   const onSelectRef = useRef(onSelect);
@@ -165,11 +167,11 @@ export default function PetriScene({ engine, toolRef, selectedId, onSelect, onEr
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
 
     const scene = new THREE.Scene();
-    const bgDay = new THREE.Color(0x0d1b18);
-    const bgNight = new THREE.Color(0x05090b);
+    const bgDay = new THREE.Color(0x07100d);
+    const bgNight = new THREE.Color(0x020403);
     const bgCurrent = bgDay.clone();
     scene.background = bgCurrent;
-    const fog = new THREE.Fog(0x0d1b18, 36, 82);
+    const fog = new THREE.Fog(0x07100d, 36, 82);
     scene.fog = fog;
 
     const camera = new THREE.PerspectiveCamera(40, (mount.clientWidth || 1) / (mount.clientHeight || 1), 0.1, 220);
@@ -182,8 +184,13 @@ export default function PetriScene({ engine, toolRef, selectedId, onSelect, onEr
       const h = mount.clientHeight || 1;
       const aspect = w / h;
       const portrait = aspect < 0.95;
-      const k = portrait ? Math.min(1.66, 0.82 / Math.max(0.46, aspect)) : 1;
+      const k = portrait ? Math.min(2.0, 1.02 / Math.max(0.46, aspect)) : 1;
+      camera.aspect = aspect;
       camera.position.set(0, 17.5 * k * camScale, 25 * k * camScale);
+      const heroFrame = hero && w >= 1024;
+      camera.zoom = heroFrame ? 0.9 : 1;
+      if (heroFrame) camera.setViewOffset(w, h, -w * 0.12, 0, w, h);
+      else camera.clearViewOffset();
       camera.updateProjectionMatrix();
     };
     fitCamera();
@@ -215,7 +222,7 @@ export default function PetriScene({ engine, toolRef, selectedId, onSelect, onEr
     composer.addPass(finishPass);
 
     /* ── 灯光：一主一辅一轮廓，模拟微距影棚 ── */
-    const hemi = new THREE.HemisphereLight(0xbfe8e2, 0x050a06, 0.55);
+    const hemi = new THREE.HemisphereLight(0xd8e6e0, 0x050a06, 0.48);
     scene.add(hemi);
 
     const key = new THREE.DirectionalLight(0xfff1dd, 2.0);
@@ -240,7 +247,7 @@ export default function PetriScene({ engine, toolRef, selectedId, onSelect, onEr
     scene.add(spot);
     scene.add(spot.target);
 
-    const rim = new THREE.DirectionalLight(0x9fd4ff, 1.5);
+    const rim = new THREE.DirectionalLight(0xd7e4de, 1.1);
     rim.position.set(-16, 7, -14);
     scene.add(rim);
 
@@ -822,6 +829,7 @@ export default function PetriScene({ engine, toolRef, selectedId, onSelect, onEr
       if (!w || !h) return;
       camera.aspect = w / h;
       fitCamera();
+      controls.target.set(0, 0, 0);
       renderer.setSize(w, h);
       composer.setSize(w, h);
     };

@@ -1,4 +1,4 @@
-/** 顶栏：唯一身份、三个出口、实时状态 */
+/** 顶栏：身份、三个出口、四个状态数字；颜色只留给培养皿 */
 import { Segmented } from './ui/Kit';
 import { IconBook, IconScroll } from './Icons';
 
@@ -19,13 +19,13 @@ interface Props {
 
 function Mark() {
   return (
-    <span className="relative flex h-7 w-7 items-center justify-center">
-      <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
-        <circle cx="14" cy="14" r="12.4" stroke="rgba(232,246,228,.38)" strokeWidth="1.1" />
-        <circle cx="14" cy="14" r="9.6" stroke="rgba(232,246,228,.16)" strokeWidth="0.9" />
-        <circle cx="14" cy="14" r="4.2" fill="#30d158" fillOpacity="0.95" />
-        <circle cx="21.6" cy="9.2" r="1.7" fill="#3f93a3" />
-        <circle cx="7.4" cy="18.4" r="1.4" fill="#c4603f" />
+    <span className="relative flex h-6 w-6 items-center justify-center">
+      <svg width="23" height="23" viewBox="0 0 28 28" fill="none">
+        <circle cx="14" cy="14" r="12.4" stroke="rgba(245,245,247,.3)" strokeWidth="1.1" />
+        <circle cx="14" cy="14" r="9.6" stroke="rgba(245,245,247,.13)" strokeWidth="0.9" />
+        <circle cx="14" cy="14" r="4.2" fill="var(--tint)" fillOpacity="0.92" />
+        <circle cx="21.6" cy="9.2" r="1.5" fill="rgba(245,245,247,.34)" />
+        <circle cx="7.4" cy="18.4" r="1.3" fill="rgba(245,245,247,.2)" />
       </svg>
     </span>
   );
@@ -43,8 +43,14 @@ export default function TopBar({
   codex,
   onHelp,
 }: Props) {
+  const metrics = [
+    { label: '世代', value: tick.toLocaleString() },
+    { label: '存活', value: String(alive) },
+    { label: '最高世代', value: String(maxGen) },
+  ];
+
   return (
-    <header className="glass relative z-30 mx-3 mt-3 flex h-[54px] shrink-0 items-center gap-3 rounded-[20px] px-3">
+    <header className="relative z-30 flex h-[56px] shrink-0 items-center gap-3 border-b border-white/[0.07] bg-black/25 px-4 backdrop-blur-2xl">
       <button
         onClick={() => onView('bench')}
         className="flex items-center gap-2.5 text-left"
@@ -53,18 +59,23 @@ export default function TopBar({
         <Mark />
         <span className="leading-none">
           <span className="block text-[14px] font-semibold tracking-[-0.02em]">Petri Lab</span>
-          <span className="mt-0.5 hidden text-[10.5px] tracking-[0.12em] text-[var(--text-3)] sm:block">
+          <span className="mt-1 hidden items-center gap-1.5 text-[11.5px] tracking-[0.1em] text-[var(--text-3)] sm:flex">
             演化实验台
+            <span
+              className={`h-1 w-1 rounded-full ${running ? 'animate-pulse bg-[var(--tint)]' : 'bg-white/25'}`}
+              title={running ? `运行 ×${speed}` : '已暂停'}
+            />
           </span>
         </span>
       </button>
 
-      <span className="hidden h-5 w-px bg-white/12 sm:block" />
+      <span className="hidden h-5 w-px bg-white/10 sm:block" />
 
       <nav className="hidden md:block">
         <Segmented
           value={view}
           onChange={onView}
+          size="sm"
           options={[
             { id: 'bench', label: '实验台' },
             { id: 'codex', label: '图鉴' },
@@ -73,36 +84,38 @@ export default function TopBar({
         />
       </nav>
 
+      <span className="hidden items-center gap-2 text-[11.5px] text-[var(--text-3)] xl:flex">
+        <span className="h-1.5 w-1.5 rounded-full" style={{ background: era.color }} />
+        {era.label}
+      </span>
+
       <div className="flex-1" />
 
-      <div className="hidden items-center gap-4 lg:flex">
-        <div className="text-right leading-tight">
-          <div className="text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-3)]">世代</div>
-          <div className="num text-[13px] font-medium">{tick.toLocaleString()}</div>
-        </div>
-        <div className="text-right leading-tight">
-          <div className="text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-3)]">存活</div>
-          <div className="num text-[13px] font-medium text-[var(--tint)]">{alive}</div>
-        </div>
-        <div className="text-right leading-tight">
-          <div className="text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-3)]">最高世代</div>
-          <div className="num text-[13px] font-medium">{maxGen}</div>
-        </div>
-        <span
-          className="rounded-full px-2.5 py-1 text-[11px] font-medium"
-          style={{ color: era.color, background: `${era.color}18` }}
+      <div className="hidden items-center gap-6 lg:flex">
+        {metrics.map((m) => (
+          <div key={m.label} className="text-right leading-tight">
+            <div className="text-[11.5px] text-[var(--text-3)]">{m.label}</div>
+            <div className="num mt-0.5 text-[13.5px] font-medium">{m.value}</div>
+          </div>
+        ))}
+        <button
+          onClick={() => onView('codex')}
+          className="text-right leading-tight transition-opacity hover:opacity-70"
+          title="图鉴完成度"
         >
-          {era.label}
-        </span>
-        <span className="flex items-center gap-1.5 rounded-full bg-white/[0.07] px-2.5 py-1 text-[11px] font-medium text-[var(--text-2)]">
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${running ? 'animate-pulse bg-[var(--tint)]' : 'bg-white/30'}`}
-          />
-          {running ? `运行 ×${speed}` : '已暂停'}
-        </span>
+          <div className="text-[11.5px] text-[var(--text-3)]">图鉴</div>
+          <div className="num mt-0.5 text-[13.5px] font-medium">{Math.round(codex * 100)}%</div>
+        </button>
+
       </div>
 
       <div className="flex items-center gap-1.5">
+        <a
+          href="./model-lab/lab.html"
+          className="hidden px-2 text-[11.5px] text-[var(--text-3)] transition-colors hover:text-[var(--text-1)] lg:inline"
+        >
+          显微模型台 ↗
+        </a>
         <button
           onClick={() => onView('codex')}
           className="tap rounded-full text-[var(--text-3)] hover:text-[var(--text-1)] md:hidden"
@@ -118,14 +131,6 @@ export default function TopBar({
           title="实验记录"
         >
           <IconScroll size={18} />
-        </button>
-        <button
-          onClick={() => onView('codex')}
-          className="hidden items-center gap-1.5 rounded-full bg-white/[0.07] px-2.5 py-1 text-[11.5px] text-[var(--text-2)] lg:flex"
-          title="图鉴完成度"
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--bud)]" />
-          图鉴 {Math.round(codex * 100)}%
         </button>
         <button
           onClick={onHelp}

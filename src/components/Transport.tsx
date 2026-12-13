@@ -1,5 +1,6 @@
-/** 时间轴：播放、配速、跳事件、记录快照 */
-import { IconForward, IconPause, IconPlay, IconReset, IconSkip } from './Icons';
+/** 时间轴：只留播放与倍速；快进/重置/记录收进「更多」 */
+import { useState } from 'react';
+import { IconCheck, IconForward, IconPause, IconPlay, IconReset, IconSkip } from './Icons';
 import { cx } from './ui/Kit';
 
 interface Props {
@@ -27,28 +28,29 @@ export default function Transport({
   onCapture,
   captured,
 }: Props) {
+  const [more, setMore] = useState(false);
+
   return (
-    <div className="glass-strong pointer-events-auto flex items-center gap-1 rounded-full p-1.5 shadow-[var(--lift-3)]">
+    <div className="glass-strong pointer-events-auto relative flex items-center gap-1 rounded-full p-1 shadow-[var(--lift-3)]">
       <button
         onClick={onToggle}
-        className={cx(
-          'flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-all duration-200 active:scale-95',
-          running ? 'bg-[var(--tint)] text-black shadow-[0_6px_20px_-6px_rgba(48,209,88,.7)]' : 'bg-[var(--tint)] text-black shadow-[0_6px_20px_-6px_rgba(48,209,88,.7)]',
-        )}
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--tint)] text-black transition-transform duration-200 active:scale-95"
         aria-label={running ? '暂停' : '继续'}
       >
         {running ? <IconPause size={16} /> : <IconPlay size={16} />}
       </button>
 
-      <div className="mx-0.5 flex items-center rounded-full bg-white/[0.07] p-[3px]">
+      <div className="flex items-center rounded-full bg-white/[0.07] p-[3px]">
         {SPEEDS.map((s) => (
           <button
             key={s}
             onClick={() => onSpeed(s)}
             className={cx(
-              'num rounded-full px-2 py-[5px] text-[11.5px] font-medium transition-all duration-200 sm:px-2.5',
+              'num rounded-full px-2 py-[6px] text-[11.5px] font-medium transition-all duration-200 sm:px-2.5',
               s === 1 || s === 100 ? 'hidden sm:block' : '',
-              speed === s ? 'bg-white/[0.2] text-[var(--text-1)] shadow-[0_1px_4px_rgba(0,0,0,.35)]' : 'text-[var(--text-3)] hover:text-[var(--text-2)]',
+              speed === s
+                ? 'bg-white/[0.18] text-[var(--text-1)]'
+                : 'text-[var(--text-3)] hover:text-[var(--text-2)]',
             )}
             aria-pressed={speed === s}
           >
@@ -57,43 +59,44 @@ export default function Transport({
         ))}
       </div>
 
-      <span className="mx-0.5 hidden h-5 w-px bg-white/12 sm:block" />
-
       <button
-        onClick={onJump}
-        className="flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-2 text-[11.5px] font-medium text-[var(--text-2)] transition-colors hover:bg-white/[0.08] active:bg-white/[0.12] sm:px-2.5"
-        title="快进到下一个演化事件"
+        onClick={() => setMore((v) => !v)}
+        className="flex h-11 w-9 items-center justify-center rounded-full text-[15px] tracking-[0.08em] text-[var(--text-3)] transition-colors hover:bg-white/[0.08] hover:text-[var(--text-1)]"
+        aria-label="更多操作"
+        aria-expanded={more}
       >
-        <IconForward size={12} /> <span className="hidden sm:inline">下一事件</span>
-      </button>
-      <button
-        onClick={onSkip}
-        className="flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-2 text-[11.5px] text-[var(--text-3)] transition-colors hover:bg-white/[0.08] hover:text-[var(--text-2)] sm:px-2"
-        title="快进 3000 世代"
-      >
-        <IconSkip size={12} /> <span className="hidden sm:inline">3000</span>
-      </button>
-      <button
-        onClick={onReset}
-        className="hidden h-8 w-8 items-center justify-center rounded-full text-[var(--text-3)] hover:bg-white/[0.06] hover:text-[var(--text-1)] sm:flex"
-        title="重置培养皿"
-        aria-label="重置"
-      >
-        <IconReset size={13} />
+        ⋯
       </button>
 
-      <span className="mx-0.5 hidden h-5 w-px bg-white/12 sm:block" />
-
-      <button
-        onClick={onCapture}
-        className={cx(
-          'shrink-0 whitespace-nowrap rounded-full px-2 py-1.5 text-[11.5px] font-medium transition-colors sm:px-3',
-          captured ? 'text-[var(--tint)]' : 'text-[var(--text-2)] hover:bg-white/[0.08]',
-        )}
-        title="把此刻的变量与事件写进实验记录"
-      >
-        {captured ? '已记录 ✓' : <><span className="hidden sm:inline">记录此刻</span><span className="sm:hidden">记录</span></>}
-      </button>
+      {more && (
+        <>
+          <button
+            aria-label="收起更多操作"
+            onClick={() => setMore(false)}
+            className="fixed inset-0 z-30 cursor-default"
+          />
+          <div className="glass-strong absolute bottom-[calc(100%+10px)] left-1/2 z-40 w-[190px] -translate-x-1/2 overflow-hidden rounded-[18px] p-1.5 shadow-[var(--lift-3)]">
+            {[
+              { label: '下一事件', icon: <IconForward size={13} />, run: onJump },
+              { label: '快进 3000 世代', icon: <IconSkip size={13} />, run: onSkip },
+              { label: captured ? '已记录此刻' : '记录此刻', icon: <IconCheck size={13} />, run: onCapture },
+              { label: '重置培养皿', icon: <IconReset size={13} />, run: onReset },
+            ].map((it) => (
+              <button
+                key={it.label}
+                onClick={() => {
+                  it.run();
+                  setMore(false);
+                }}
+                className="flex min-h-[44px] w-full items-center gap-2.5 rounded-[13px] px-3 text-left text-[12px] text-[var(--text-2)] transition-colors hover:bg-white/[0.1] hover:text-[var(--text-1)]"
+              >
+                <span className="text-[var(--text-3)]">{it.icon}</span>
+                {it.label}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

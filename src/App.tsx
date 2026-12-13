@@ -63,6 +63,9 @@ export default function App() {
 
   const [intro, setIntro] = useState(() => {
     try {
+      const forced = new URLSearchParams(window.location.search).get('intro');
+      if (forced === '1') return true;
+      if (forced === '0') return false;
       return !localStorage.getItem('petri.intro.v2');
     } catch {
       return true;
@@ -70,6 +73,8 @@ export default function App() {
   });
   const [view, setView] = useState<View>('bench');
   const [mobileTab, setMobileTab] = useState<MobileTab>('dish');
+  /** 桌面两侧栏收成抽屉：一次只展开一侧，皿始终占满 */
+  const [rail, setRail] = useState<'left' | 'right' | null>(null);
   const [running, setRunning] = useState(() => {
     try {
       return Boolean(localStorage.getItem('petri.intro.v2'));
@@ -99,7 +104,7 @@ export default function App() {
   const [, force] = useReducer((x: number) => x + 1, 0);
   const goalDone = useRef<Set<string>>(new Set());
 
-  const toast = useCallback((text: string, tone = '#30d158') => {
+  const toast = useCallback((text: string, tone = 'var(--tint)') => {
     const id = Date.now() + Math.random();
     setToasts((prev) => [...prev.slice(-1), { id, text, tone }]);
     window.setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 4200);
@@ -157,14 +162,14 @@ export default function App() {
         saveCodex(next);
         setCodex(next);
         const fresh = next.traits.find((t) => !prev.traits.includes(t));
-        if (fresh) toast(`新性状已解锁 · ${TRAITS[fresh]?.zh ?? fresh}`, '#30d158');
+        if (fresh) toast(`新性状已解锁 · ${TRAITS[fresh]?.zh ?? fresh}`, 'var(--tint)');
       }
 
       for (const g of GOALS) {
         const done = g.value(engine) >= g.target;
         if (done && !goalDone.current.has(g.id)) {
           goalDone.current.add(g.id);
-          toast(`观察目标达成 · ${g.zh}`, '#30d158');
+          toast(`观察目标达成 · ${g.zh}`, 'var(--tint)');
         }
       }
     }, 1000);
@@ -185,7 +190,9 @@ export default function App() {
 
   const onSelect = useCallback((id: number | null) => {
     setSelectedId(id);
-    if (id != null && window.innerWidth < 1024) setMobileTab('profile');
+    if (id == null) return;
+    if (window.innerWidth >= 1024) setRail('right');
+    else setMobileTab('profile');
   }, []);
 
   const patchJournal = useCallback((patch: Partial<JournalState>) => {
@@ -200,7 +207,7 @@ export default function App() {
     journalRef.current = next;
     setJournal(next);
     saveJournal(next);
-    toast('已记录此刻快照与证据', '#30d158');
+    toast('已记录此刻快照与证据', 'var(--tint)');
   }, [engine, toast]);
 
   const doExport = useCallback(() => {
@@ -209,7 +216,7 @@ export default function App() {
     setJournal(merged);
     saveJournal(merged);
     downloadReport(merged, engine);
-    toast('实验报告已导出（单文件 HTML）', '#30d158');
+    toast('实验报告已导出（单文件 HTML）', 'var(--tint)');
   }, [engine, toast]);
 
   const jump = useCallback(() => {
@@ -247,13 +254,36 @@ export default function App() {
 
   const openTrait = useCallback((id: OrganelleId) => setTraitId(id), []);
 
+  const renderStage = (bare = false) => (
+    <Stage
+      engine={engine}
+      toolRef={toolRef}
+      selectedId={selectedId}
+      selected={selected}
+      onSelect={onSelect}
+      fallback={fallback}
+      onSceneError={() => setFallback(true)}
+      running={running}
+      speed={speed}
+      onToggle={() => setRunning((r) => !r)}
+      onSpeed={setSpeed}
+      onJump={jump}
+      onSkip={skip}
+      onReset={reset}
+      onCapture={doCapture}
+      captured={Boolean(journal.snapshot)}
+      bare={bare}
+    />
+  );
+
   return (
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-[var(--ink)] text-[var(--text-1)]">
-      <div className={intro ? 'invisible' : ''}>
+      <div className={intro ? 'hidden' : ''}>
       <TopBar
         view={view}
         onView={(v) => {
           setView(v);
+          setRail(null);
           if (v === 'bench') setMobileTab('dish');
         }}
         tick={engine.tick}
@@ -268,54 +298,87 @@ export default function App() {
       </div>
 
       <main className="relative min-h-0 flex-1">
-        {view === 'bench' && (
+        {view === 'bench' && intro && (
+          <div className="absolute inset-0">
+            {/* 手机先把上 46% 留给皿；桌面整幅铺满 */}
+            <div className="absolute inset-x-0 top-0 h-[46%] lg:inset-0 lg:h-full">
+              {renderStage(true)}
+            </div>
+          </div>
+        )}
+
+        {view === 'bench' && !intro && (
           <>
-            {/* 桌面：三栏 + 记录条 */}
+            {/* 桌面：皿铺满，两侧收成 46px 圆形按钮，点开才是抽屉 */}
             <div className="hidden h-full min-h-0 flex-col lg:flex">
-              <div
-                className={cx(
-                  'grid h-full min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-2.5 p-2.5',
-                  intro
-                    ? 'grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)]'
-                    : 'grid-cols-[264px_minmax(0,1fr)_308px] xl:grid-cols-[280px_minmax(0,1fr)_324px]',
+              <div className="relative min-h-0 flex-1">
+                <div className="absolute inset-0">{renderStage(false)}</div>
+
+                {/* 抽屉开关 */}
+                <button
+                  onClick={() => setRail((r) => (r === 'left' ? null : 'left'))}
+                  aria-label="打开环境与工具面板"
+                  title="环境与工具"
+                  className={cx(
+                    'absolute left-3 top-1/2 z-30 flex h-[46px] w-[46px] -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/55 text-[var(--text-1)] shadow-[var(--lift-2)] backdrop-blur-2xl transition-all duration-300 active:scale-95 hover:border-white/30',
+                    rail !== null && 'pointer-events-none opacity-0',
+                  )}
+                >
+                  <IconSun size={19} />
+                </button>
+                <button
+                  onClick={() => setRail((r) => (r === 'right' ? null : 'right'))}
+                  aria-label="打开档案与事件面板"
+                  title="档案与事件"
+                  className={cx(
+                    'absolute right-3 top-1/2 z-30 flex h-[46px] w-[46px] -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/55 text-[var(--text-1)] shadow-[var(--lift-2)] backdrop-blur-2xl transition-all duration-300 active:scale-95 hover:border-white/30',
+                    rail !== null && 'pointer-events-none opacity-0',
+                  )}
+                >
+                  <IconChart size={19} />
+                </button>
+
+                {rail && (
+                  <button
+                    aria-label="收起面板"
+                    onClick={() => setRail(null)}
+                    className="absolute inset-0 z-30 cursor-default bg-black/35"
+                  />
                 )}
-              >
-                <div className={intro ? 'hidden' : 'h-full min-h-0'}>
-                  <LeftRail engine={engine} refresh={force} tool={tool} onTool={setTool} onDisturb={disturb} />
+
+                <div
+                  className={cx(
+                    'absolute inset-y-0 left-0 z-40 w-[304px] max-w-[88vw] p-2 transition-transform duration-500 [transition-timing-function:cubic-bezier(.32,.72,0,1)]',
+                    rail === 'left' ? 'translate-x-0' : 'pointer-events-none -translate-x-[104%]',
+                  )}
+                >
+                  <LeftRail
+                    engine={engine}
+                    refresh={force}
+                    tool={tool}
+                    onTool={setTool}
+                    onDisturb={disturb}
+                    onClose={() => setRail(null)}
+                  />
                 </div>
-                {intro && <div aria-hidden />}
-                <Stage
-                  engine={engine}
-                  toolRef={toolRef}
-                  tool={tool}
-                  selectedId={selectedId}
-                  selected={selected}
-                  onSelect={onSelect}
-                  fallback={fallback}
-                  onSceneError={() => setFallback(true)}
-                  running={running}
-                  speed={speed}
-                  onToggle={() => setRunning((r) => !r)}
-                  onSpeed={setSpeed}
-                  onJump={jump}
-                  onSkip={skip}
-                  onReset={reset}
-                  onCapture={doCapture}
-                  captured={Boolean(journal.snapshot)}
-                  onOpenCodex={() => setView('codex')}
-                  bare={intro}
-                />
-                <div className={intro ? 'hidden' : 'h-full min-h-0'}>
+
+                <div
+                  className={cx(
+                    'absolute inset-y-0 right-0 z-40 w-[320px] max-w-[90vw] p-2 transition-transform duration-500 [transition-timing-function:cubic-bezier(.32,.72,0,1)]',
+                    rail === 'right' ? 'translate-x-0' : 'pointer-events-none translate-x-[104%]',
+                  )}
+                >
                   <RightRail
                     engine={engine}
                     selected={selected}
                     onOpenTrait={openTrait}
                     onClearSelection={() => setSelectedId(null)}
                     onOpenJournal={() => setView('journal')}
+                    onClose={() => setRail(null)}
                   />
                 </div>
               </div>
-              <div className={intro ? 'invisible' : ''}>
+
               <RecordStrip
                 journal={journal}
                 onHypothesis={(v) => patchJournal({ hypothesis: v })}
@@ -324,44 +387,19 @@ export default function App() {
                 onExport={doExport}
                 onOpen={() => setView('journal')}
               />
-              </div>
             </div>
 
             {/* 移动端：底部三 tab */}
             <div className="flex h-full min-h-0 flex-col lg:hidden">
-              <div className="min-h-0 flex-1 p-2.5 pb-0">
+              <div className="min-h-0 flex-1">
                 {mobileTab === 'env' && (
-                  <div className="h-full anim-rise">
+                  <div className="h-full anim-rise p-2.5">
                     <LeftRail engine={engine} refresh={force} tool={tool} onTool={setTool} onDisturb={disturb} />
                   </div>
                 )}
-                {mobileTab === 'dish' && (
-                  <div className="h-full anim-rise">
-                    <Stage
-                      engine={engine}
-                      toolRef={toolRef}
-                      tool={tool}
-                      selectedId={selectedId}
-                      selected={selected}
-                      onSelect={onSelect}
-                      fallback={fallback}
-                      onSceneError={() => setFallback(true)}
-                      running={running}
-                      speed={speed}
-                      onToggle={() => setRunning((r) => !r)}
-                      onSpeed={setSpeed}
-                      onJump={jump}
-                      onSkip={skip}
-                      onReset={reset}
-                      onCapture={doCapture}
-                      captured={Boolean(journal.snapshot)}
-                      onOpenCodex={() => setView('codex')}
-                      bare={intro}
-                    />
-                  </div>
-                )}
+                {mobileTab === 'dish' && <div className="h-full anim-rise">{renderStage(false)}</div>}
                 {mobileTab === 'profile' && (
-                  <div className="h-full anim-rise">
+                  <div className="h-full anim-rise p-2.5">
                     <RightRail
                       engine={engine}
                       selected={selected}
@@ -386,7 +424,7 @@ export default function App() {
                     onClick={() => setMobileTab(t.id)}
                     aria-selected={mobileTab === t.id}
                     className={cx(
-                      'flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 pb-1 pt-1.5 text-[10px] font-medium transition-colors active:opacity-60',
+                      'flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 pb-1 pt-1.5 text-[11.5px] font-medium transition-colors active:opacity-60',
                       mobileTab === t.id ? 'text-[var(--tint)]' : 'text-[var(--text-3)]',
                     )}
                   >
