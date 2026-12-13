@@ -16,6 +16,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { FinishShader, createAgarBump, createBenchTexture, createStudioEnvironment } from '../three/studio';
+import { dishGeometry } from '../three/dishModels';
 import { CELL_ROLES } from '../engine/Simulation';
 import { ROUTES } from '../engine/lineages';
 import { STRATEGY_COLOR } from './ui/Kit';
@@ -48,45 +49,6 @@ const ROUTE_COLORS: Record<string, string> = {
 };
 
 /* ───────── 程序化几何 ───────── */
-
-function makeBlob(detail: number, amp: number, flatten = 0.78): THREE.BufferGeometry {
-  const geo = new THREE.IcosahedronGeometry(1, detail);
-  const pos = geo.attributes.position as THREE.BufferAttribute;
-  const v = new THREE.Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i);
-    const n =
-      Math.sin(v.x * 3.1 + v.y * 2.3) * Math.cos(v.z * 2.7) * 0.6 +
-      Math.sin(v.y * 5.3 + v.z * 1.7) * 0.4;
-    const k = 1 + n * amp;
-    pos.setXYZ(i, v.x * k, v.y * k * flatten, v.z * k);
-  }
-  geo.computeVertexNormals();
-  return geo;
-}
-
-function makeCapsule(): THREE.BufferGeometry {
-  const geo = new THREE.CapsuleGeometry(0.52, 1.7, 6, 14);
-  geo.rotateZ(Math.PI / 2); // 长轴对齐 X
-  return geo;
-}
-
-function makeHelix(): THREE.BufferGeometry {
-  const pts: THREE.Vector3[] = [];
-  const turns = 3.2;
-  const len = 3.4;
-  for (let i = 0; i <= 72; i++) {
-    const t = i / 72;
-    const a = t * Math.PI * 2 * turns;
-    pts.push(new THREE.Vector3(-len / 2 + t * len, Math.cos(a) * 0.34, Math.sin(a) * 0.34));
-  }
-  const curve = new THREE.CatmullRomCurve3(pts);
-  return new THREE.TubeGeometry(curve, 96, 0.23, 8, false);
-}
-
-function makeAmoeba(): THREE.BufferGeometry {
-  return makeBlob(3, 0.26, 0.42);
-}
 
 /* ───────── 纹理 ───────── */
 
@@ -515,6 +477,7 @@ export default function PetriScene({ engine, toolRef, selectedId, onSelect, onEr
     /* ── 四种基础形态：球菌 / 杆菌 / 螺旋菌 / 变形虫 ── */
     const bodyMat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
+      vertexColors: true,
       roughness: 0.26,
       metalness: 0,
       transmission: 0.22,
@@ -543,10 +506,10 @@ export default function PetriScene({ engine, toolRef, selectedId, onSelect, onEr
       return mesh;
     };
 
-    const coccusMesh = makeCellMesh(makeBlob(2, 0.09, 0.86), MAX_CELLS);
-    const rodMesh = makeCellMesh(makeCapsule(), MAX_CELLS);
-    const helixMesh = makeCellMesh(makeHelix(), 160);
-    const amoebaMesh = makeCellMesh(makeAmoeba(), 220);
+    const coccusMesh = makeCellMesh(dishGeometry('coccus'), MAX_CELLS);
+    const rodMesh = makeCellMesh(dishGeometry('rod'), MAX_CELLS);
+    const helixMesh = makeCellMesh(dishGeometry('spirillum'), 160);
+    const amoebaMesh = makeCellMesh(dishGeometry('amoeba'), 220);
     const pickTargets: THREE.InstancedMesh[] = [coccusMesh, rodMesh, helixMesh, amoebaMesh];
 
     /* ── 附属结构 ── */
@@ -657,12 +620,13 @@ export default function PetriScene({ engine, toolRef, selectedId, onSelect, onEr
     scene.add(links);
 
     const colonyShell = new THREE.InstancedMesh(
-      new THREE.SphereGeometry(1, 26, 18),
+      dishGeometry('volvox'),
       new THREE.MeshPhysicalMaterial({
         color: 0x9ad7a4,
-        roughness: 0.12,
+        vertexColors: true,
+        roughness: 0.16,
         transparent: true,
-        opacity: 0.16,
+        opacity: 0.62,
         depthWrite: false,
         clearcoat: 1,
         side: THREE.DoubleSide,
